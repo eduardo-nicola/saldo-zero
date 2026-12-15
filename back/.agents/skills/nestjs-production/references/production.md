@@ -1,6 +1,6 @@
-# Production recipes
+# Receitas de produção
 
-Checked on Nest 12.5.1, `@nestjs/config` 12.1.1, `@nestjs/throttler` 6.8.0, `@nestjs/terminus` 12.2.0, `@nestjs/swagger` 12.1.2, `@nestjs/authentication` 0.1.6, `@nestjs/observe` 0.3.27, Node 24.
+Verificado no Nest 12.5.1, `@nestjs/config` 12.1.1, `@nestjs/throttler` 6.8.0, `@nestjs/terminus` 12.2.0, `@nestjs/swagger` 12.1.2, `@nestjs/authentication` 0.1.6, `@nestjs/observe` 0.3.27, Node 24.
 
 Docs: https://docs.nestjs.com/application/configuration.md, https://docs.nestjs.com/application/logger.md, https://docs.nestjs.com/observability/sdk.md, https://docs.nestjs.com/deployment.md, https://docs.nestjs.com/reliability/terminus.md, https://docs.nestjs.com/security/rate-limiting.md, https://docs.nestjs.com/openapi/introduction.md, https://docs.nestjs.com/fundamentals/lifecycle-events.md
 
@@ -47,18 +47,18 @@ ObserveModule.forRoot({
 }),
 ```
 
-Checked with `enabled: false`: the app starts, logs `Observe is disabled (enabled: false): nothing is recorded or sent.`, and log lines written during a request still carry a `traceId` (an incoming well-formed `X-Request-Id` is adopted as the id):
+Verificado com `enabled: false`: o app sobe, registra `Observe is disabled (enabled: false): nothing is recorded or sent.`, e as linhas de log escritas durante uma requisição ainda carregam um `traceId` (um `X-Request-Id` bem formado que chega é adotado como id):
 
 ```json
 {"level":"log","message":"Listing things","context":"ThingsController","params":{"userId":1,"password":"[REDACTED]","headers":{"authorization":"[REDACTED]"}},"traceId":"abc-123"}
 ```
 
-- Keys: `npx @nestjs/observe link` asks the user to approve a code at observe.nestjs.com/link, then writes `OBSERVE_APP_KEY`/`OBSERVE_APP_SECRET` to `.env` and adds `--env-file .env` to the `nest start` scripts. Without a terminal (or with `--no-browser`) it prints the address (`https://observe.nestjs.com/link`) and a code, and waits until the code is approved or expires (15 minutes), writing nothing before that. An agent can start it and hand the address and code to the user, but only the user can approve. A project from `nest new` with Observe and no keys starts normally and logs that it isn't connected yet. Production gets its own key, from the project's API Keys page into the platform's secrets, not a shipped `.env`.
-- Inject `TracerService` anywhere for `createSpan(name, fn)`, `captureError(error, tags?)` on handled errors, `setAttribute`/`getAttribute` for request-scoped values, and counters, gauges and summaries.
-- `forwardLogs: true` sends `Logger` lines to the dashboard (Pro and above), redacted by default. `tracesSampleRate` and `http.capture` (headers, bodies of failed or slow requests) are in the SDK chapter.
-- Tests that boot the app with real keys: `shutdownFlushTimeout: 0`, or `enabled: false`.
+- Chaves: `npx @nestjs/observe link` pede ao usuário para aprovar um código em observe.nestjs.com/link, depois grava `OBSERVE_APP_KEY`/`OBSERVE_APP_SECRET` no `.env` e adiciona `--env-file .env` aos scripts de `nest start`. Sem terminal (ou com `--no-browser`) ele imprime o endereço (`https://observe.nestjs.com/link`) e um código, e espera até o código ser aprovado ou expirar (15 minutos), sem gravar nada antes disso. Um agente pode iniciá-lo e repassar o endereço e o código ao usuário, mas só o usuário pode aprovar. Um projeto criado com `nest new` com Observe e sem chaves sobe normalmente e registra que ainda não está conectado. Produção recebe uma chave própria, da página API Keys do projeto para os segredos da plataforma, não de um `.env` distribuído.
+- Injete `TracerService` em qualquer lugar para `createSpan(name, fn)`, `captureError(error, tags?)` em erros tratados, `setAttribute`/`getAttribute` para valores com escopo de requisição, e contadores, gauges e summaries.
+- `forwardLogs: true` envia as linhas de `Logger` ao dashboard (Pro ou superior), mascaradas por padrão. `tracesSampleRate` e `http.capture` (headers, corpos de requisições com falha ou lentas) estão no capítulo do SDK.
+- Testes que sobem o app com chaves reais: `shutdownFlushTimeout: 0`, ou `enabled: false`.
 
-## Root module
+## Módulo raiz
 
 ```typescript
 import { Module } from '@nestjs/common';
@@ -87,9 +87,9 @@ import { z } from 'zod';
 export class AppModule {}
 ```
 
-Module options (`forRoot({...})`) are evaluated when the file is imported. To read values through `ConfigService`, use the module's `forRootAsync({ inject: [ConfigService], useFactory: (config) => ({...}) })`.
+As opções de módulo (`forRoot({...})`) são avaliadas quando o arquivo é importado. Para ler valores pelo `ConfigService`, use `forRootAsync({ inject: [ConfigService], useFactory: (config) => ({...}) })` do módulo.
 
-## Rate limiting, per user
+## Rate limiting, por usuário
 
 ```typescript
 // rate-limit.module.ts
@@ -110,15 +110,15 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 export class RateLimitModule {}
 ```
 
-Checked: with a limit of 3, user A's 4th request is a 429 with `Retry-After: 60` and user B still gets 200. With the same `APP_GUARD` in `AppModule`'s `providers` instead, `req.user` was `undefined` in `getTracker` and user B got 429 too.
+Verificado: com limite de 3, a 4ª requisição do usuário A é um 429 com `Retry-After: 60` e o usuário B ainda recebe 200. Com o mesmo `APP_GUARD` nos `providers` de `AppModule` em vez disso, `req.user` era `undefined` em `getTracker` e o usuário B também recebia 429.
 
-- The default key is per route (controller + handler + tracker). For one budget across all routes, pass `generateKey: (context, tracker, name) => \`${name}:${tracker}\``.
-- `@SkipThrottle()` on a controller or route opts out; `@Throttle({ default: { limit: 5, ttl: 60_000 } })` tightens one.
-- `@Public()` routes have no user, so they count per IP.
-- A guessed bearer token is refused by authentication before the throttler counts it when the throttler runs after it. To count failed attempts too, also limit per IP in a throttler that runs first (docs: "Rate-limit sign-in" in the authentication chapter).
-- 429 bodies are `ThrottlerException`s (`HttpException`), so a global exception filter reshapes them; the `Retry-After` header is already set when the filter runs.
+- A chave padrão é por rota (controller + handler + tracker). Para um único orçamento entre todas as rotas, passe `generateKey: (context, tracker, name) => \`${name}:${tracker}\``.
+- `@SkipThrottle()` em um controller ou rota tira do limite; `@Throttle({ default: { limit: 5, ttl: 60_000 } })` aperta uma rota específica.
+- Rotas `@Public()` não têm usuário, então contam por IP.
+- Um bearer token chutado é recusado pela autenticação antes de o throttler contá-lo, quando o throttler roda depois dela. Para contar também as tentativas falhas, limite também por IP em um throttler que roda primeiro (docs: "Rate-limit sign-in" no capítulo de autenticação).
+- Os corpos de 429 são `ThrottlerException`s (`HttpException`), então um global exception filter os remodela; o header `Retry-After` já está definido quando o filter roda.
 
-## Health and readiness
+## Health e readiness
 
 ```typescript
 import { Controller, Get, Injectable } from '@nestjs/common';
@@ -158,7 +158,7 @@ export class HealthController {
 export class HealthModule {}
 ```
 
-Checked: `/ready` answers `{"status":"ok","info":{"database":{"responseTime":1,"status":"up"}},...}`; after `SIGTERM` it answers 503 with `"status":"shutting_down"` for the configured 2 s, then the process exits. TypeORM apps can use the built-in `TypeOrmHealthIndicator` (`pingCheck('database')`) instead.
+Verificado: `/ready` responde `{"status":"ok","info":{"database":{"responseTime":1,"status":"up"}},...}`; depois de `SIGTERM` ele responde 503 com `"status":"shutting_down"` durante os 2 s configurados, e então o processo encerra. Apps com TypeORM podem usar o `TypeOrmHealthIndicator` nativo (`pingCheck('database')`) no lugar.
 
 ## OpenAPI
 
@@ -178,10 +178,10 @@ const documentFactory = () => {
 SwaggerModule.setup('docs', app, documentFactory); // JSON at /docs-json by default (jsonDocumentUrl to change it)
 ```
 
-- Checked: without the added entry, the JSON document's `paths` doesn't contain its own route.
-- Routes come from controllers. Bodies and params declared with `@Body({ schema })` are converted when the schema library exposes Standard JSON Schema (Zod 4.2+); other libraries need `standardSchemaConverter` in `createDocument()`'s options. class-validator DTOs need `@ApiProperty()` or the swagger CLI plugin.
-- Document every response status with `@ApiResponse({ status, description })` or `@ApiOkResponse()`/`@ApiCreatedResponse()` where the contract lists them.
-- `@ApiBearerAuth()` on controllers that need a token.
+- Verificado: sem a entrada adicionada, o `paths` do documento JSON não contém a própria rota.
+- As rotas vêm dos controllers. Corpos e params declarados com `@Body({ schema })` são convertidos quando a biblioteca de schema expõe Standard JSON Schema (Zod 4.2+); outras bibliotecas exigem `standardSchemaConverter` nas opções de `createDocument()`. DTOs com class-validator exigem `@ApiProperty()` ou o plugin CLI do swagger.
+- Documente todo status de resposta com `@ApiResponse({ status, description })` ou `@ApiOkResponse()`/`@ApiCreatedResponse()` onde o contrato os lista.
+- `@ApiBearerAuth()` nos controllers que exigem token.
 
 ## Shutdown
 
@@ -200,10 +200,10 @@ export class EventsService implements BeforeApplicationShutdown {
 }
 ```
 
-Checked: with one SSE client connected, `SIGTERM` left the process running for 5 s and more; with the `complete()` above it exited within a second.
+Verificado: com um cliente SSE conectado, `SIGTERM` deixou o processo rodando por 5 s e mais; com o `complete()` acima, ele encerrou dentro de um segundo.
 
-Timers and intervals (`setInterval` workers, schedulers) stop in `onModuleDestroy()`; database clients close themselves when registered through `@nestjs/typeorm`/`@nestjs/drizzle`.
+Timers e intervalos (workers com `setInterval`, schedulers) param em `onModuleDestroy()`; clientes de banco se fecham quando registrados via `@nestjs/typeorm`/`@nestjs/drizzle`.
 
-## Persisted background work
+## Trabalho em segundo plano persistido
 
-For work due later (emails, retries), store it with its due time and status, and at startup (`onApplicationBootstrap()`) load what's pending: send what's overdue, schedule the rest. A `setTimeout` alone is lost on restart. Mark each job done in the same statement that claims it (`UPDATE ... SET status = 'sent' WHERE id = ? AND status = 'pending'`), so two instances or a restart don't send it twice. `@nestjs/schedule` (cron, intervals) and `@nestjs/bullmq` (queues with Redis) cover larger needs.
+Para trabalho com prazo futuro (e-mails, retentativas), armazene-o com seu horário e status, e no startup (`onApplicationBootstrap()`) carregue o que está pendente: envie o que está atrasado, agende o resto. Um `setTimeout` sozinho se perde no restart. Marque cada job como concluído na mesma statement que o reivindica (`UPDATE ... SET status = 'sent' WHERE id = ? AND status = 'pending'`), para que duas instâncias ou um restart não o enviem duas vezes. `@nestjs/schedule` (cron, intervalos) e `@nestjs/bullmq` (filas com Redis) cobrem necessidades maiores.

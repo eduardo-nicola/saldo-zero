@@ -1,15 +1,15 @@
-# Validation in Nest 12
+# Validação no Nest 12
 
-Docs: https://docs.nestjs.com/application/validation.md
+Documentação: https://docs.nestjs.com/application/validation.md
 
-Two pipes, both in `@nestjs/common`:
+Dois pipes, ambos em `@nestjs/common`:
 
-- `StandardSchemaValidationPipe` (Nest 12.1+) validates parameters that declare a `schema`: Zod, Valibot, ArkType or any [Standard Schema](https://standardschema.dev/) library. No classes, no reflection metadata; the parameter's type is inferred from the schema.
-- `ValidationPipe` validates parameters typed with a class decorated with class-validator rules (`npm i class-validator class-transformer`).
+- `StandardSchemaValidationPipe` (Nest 12.1+) valida parâmetros que declaram um `schema`: Zod, Valibot, ArkType ou qualquer biblioteca [Standard Schema](https://standardschema.dev/). Sem classes, sem metadata de reflection; o tipo do parâmetro é inferido a partir do schema.
+- `ValidationPipe` valida parâmetros tipados com uma classe decorada com regras do class-validator (`npm i class-validator class-transformer`).
 
-Each pipe ignores the other's parameters, so both can be bound at once while an app moves from one to the other.
+Cada pipe ignora os parâmetros do outro, então dá para vincular os dois ao mesmo tempo enquanto a app migra de um para o outro.
 
-## Schemas (Zod shown)
+## Schemas (Zod mostrado)
 
 ```typescript
 // main.ts
@@ -64,16 +64,16 @@ export class NotesController {
 }
 ```
 
-- `schema` works on `@Body()`, `@Query()`, `@Param()`, on a single property (`@Body('email', { schema: z.email() })`), and on custom decorators from `createParamDecorator()`.
-- Path and query values are strings: use `z.coerce.number()` for numbers.
-- By default the handler receives the schema's output (coerced, defaulted, transformed). `new StandardSchemaValidationPipe({ transform: false })` passes the input through instead.
-- Failures are 400 with `message` as an array of strings prefixed by the property path, e.g. `"title: Too small: expected string to have >=1 characters"`.
-- Unknown keys: `z.object()` strips them, `z.strictObject()` rejects them (`Unrecognized key: "age"`).
-- Booleans in query strings: `z.stringbool()` (`"true"`, `"1"`, `"yes"` → true; `"false"`, `"0"`, `"no"` → false; anything else is a 400). `z.coerce.boolean()` is JavaScript's `Boolean()`: any non-empty string, `"false"` included, is `true` (checked, Zod 4.6).
-- An empty PATCH body (`{}`) passes `.partial()`. If the contract requires at least one field, add `.refine((v) => Object.keys(v).length > 0, 'Nothing to update')`.
-- The same schemas describe the API in `@nestjs/swagger` (Zod 4.2+ converts itself): see the `nestjs-production` skill.
+- `schema` funciona em `@Body()`, `@Query()`, `@Param()`, em uma propriedade única (`@Body('email', { schema: z.email() })`), e em decorators próprios criados por `createParamDecorator()`.
+- Valores de path e query são strings: use `z.coerce.number()` para números.
+- Por padrão o handler recebe a saída do schema (convertida, com defaults, transformada). `new StandardSchemaValidationPipe({ transform: false })` passa a entrada adiante em vez disso.
+- Falhas são 400 com `message` como um array de strings prefixadas pelo caminho da propriedade, por exemplo `"title: Too small: expected string to have >=1 characters"`.
+- Chaves desconhecidas: `z.object()` as remove, `z.strictObject()` as rejeita (`Unrecognized key: "age"`).
+- Booleanos em query strings: `z.stringbool()` (`"true"`, `"1"`, `"yes"` → true; `"false"`, `"0"`, `"no"` → false; qualquer outra coisa é 400). `z.coerce.boolean()` é o `Boolean()` do JavaScript: qualquer string não vazia, `"false"` incluída, vira `true` (verificado, Zod 4.6).
+- Um body vazio no PATCH (`{}`) passa no `.partial()`. Se o contrato exige ao menos um campo, adicione `.refine((v) => Object.keys(v).length > 0, 'Nothing to update')`.
+- Os mesmos schemas descrevem a API no `@nestjs/swagger` (Zod 4.2+ se converte sozinho): veja a skill `nestjs-production`.
 
-## class-validator DTOs
+## DTOs com class-validator
 
 ```typescript
 // main.ts
@@ -108,10 +108,10 @@ export class UpdateNoteDto {
 export class UpdateNoteDto2 extends PartialType(CreateNoteDto, { skipNullProperties: false }) {}
 ```
 
-Checked on Nest 12.5 with class-validator 0.15: with `@IsOptional() @IsString()`, `{"title": null}` passes (200); with `@ValidateIf((_, v) => v !== undefined) @IsString()`, it's a 400, and `{}` still passes.
+Verificado no Nest 12.5 com class-validator 0.15: com `@IsOptional() @IsString()`, `{"title": null}` passa (200); com `@ValidateIf((_, v) => v !== undefined) @IsString()`, é um 400, e `{}` continua passando.
 
-- Nested objects and arrays: `@ValidateNested()` and `@Type(() => Address)` (from class-transformer) together; `@ValidateNested({ each: true })` for arrays. Checked: with both, `{"address":{"city":5}}` is a 400 (`address.city must be a string`); without `@Type()`, it passes as 201.
-- `whitelist: true` drops unknown properties without a word, so a misspelt field (`tilte`) is silently ignored and the update does nothing. `forbidNonWhitelisted: true` answers 400 instead.
-- Without `transform: true`, `@Query('page') page: number` is still the string `"2"` at run time: TypeScript types don't convert anything.
-- `ValidationPipe({ transform: true })` turns the body into a DTO instance and converts primitive path/query params to their declared types.
-- Arrays of DTOs: `new ParseArrayPipe({ items: CreateNoteDto })`.
+- Objetos e arrays aninhados: `@ValidateNested()` e `@Type(() => Address)` (do class-transformer) juntos; `@ValidateNested({ each: true })` para arrays. Verificado: com os dois, `{"address":{"city":5}}` é um 400 (`address.city must be a string`); sem `@Type()`, passa como 201.
+- `whitelist: true` descarta propriedades desconhecidas sem avisar, então um campo digitado errado (`tilte`) é ignorado em silêncio e o update não faz nada. `forbidNonWhitelisted: true` responde 400 em vez disso.
+- Sem `transform: true`, `@Query('page') page: number` continua sendo a string `"2"` em tempo de execução: tipos de TypeScript não convertem nada.
+- `ValidationPipe({ transform: true })` transforma o body numa instância do DTO e converte parâmetros primitivos de path/query para os tipos declarados.
+- Arrays de DTOs: `new ParseArrayPipe({ items: CreateNoteDto })`.

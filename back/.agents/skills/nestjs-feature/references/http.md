@@ -1,8 +1,8 @@
-# HTTP details
+# Detalhes de HTTP
 
-Docs: https://docs.nestjs.com/controllers.md, https://docs.nestjs.com/exception-filters.md, https://docs.nestjs.com/interceptors.md, https://docs.nestjs.com/http/versioning.md, https://docs.nestjs.com/faq/raw-body.md, https://docs.nestjs.com/http/server-sent-events.md
+Documentação: https://docs.nestjs.com/controllers.md, https://docs.nestjs.com/exception-filters.md, https://docs.nestjs.com/interceptors.md, https://docs.nestjs.com/http/versioning.md, https://docs.nestjs.com/faq/raw-body.md, https://docs.nestjs.com/http/server-sent-events.md
 
-The snippets on this page were run on Nest 12.5 with the Express adapter.
+Os trechos desta página foram executados no Nest 12.5 com o adaptador Express.
 
 ## Status codes
 
@@ -16,13 +16,13 @@ login(@Body({ schema: credentialsSchema }) body: Credentials) { ... }
 remove(@Param('id', { schema: id }) noteId: number) { return this.notes.remove(noteId); }
 ```
 
-For a status decided at run time, inject the response with passthrough, so Nest still serializes the return value: `@Res({ passthrough: true }) res: Response` and `res.status(202)`.
+Para um status decidido em tempo de execução, injete a resposta com passthrough, assim o Nest continua serializando o valor de retorno: `@Res({ passthrough: true }) res: Response` e `res.status(202)`.
 
 ## Errors
 
-Throw the built-in exceptions (`BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException`, `ConflictException`, `UnprocessableEntityException`, `HttpException` for any other code). Nest answers them as `{ "statusCode": 404, "message": "...", "error": "Not Found" }`; any other thrown error is a 500 with `"Internal server error"`.
+Lance as exceções embutidas (`BadRequestException`, `UnauthorizedException`, `ForbiddenException`, `NotFoundException`, `ConflictException`, `UnprocessableEntityException`, `HttpException` para qualquer outro código). O Nest as responde como `{ "statusCode": 404, "message": "...", "error": "Not Found" }`; qualquer outro error lançado é um 500 com `"Internal server error"`.
 
-When the API contract fixes a different error body, map every `HttpException` in one global filter. Validation pipes and guards (including `@nestjs/authentication`'s and `@nestjs/throttler`'s) throw `HttpException`s, so they're covered:
+Quando o contrato da API fixa um error body diferente, mapeie cada `HttpException` num único filter global. Os pipes de validação e os guards (inclusive os de `@nestjs/authentication` e os de `@nestjs/throttler`) lançam `HttpException`s, então estão cobertos:
 
 ```typescript
 // src/common/http-error.filter.ts
@@ -51,13 +51,13 @@ export class HttpErrorFilter implements ExceptionFilter {
 app.useGlobalFilters(new HttpErrorFilter());
 ```
 
-Response headers set by the thrower (e.g. `WWW-Authenticate` from the authentication guard, `Retry-After` from the throttler) are already on the response when the filter runs, so they're kept.
+Headers de resposta definidos por quem lança (por exemplo `WWW-Authenticate` do guard de autenticação, `Retry-After` do throttler) já estão na resposta quando o filter roda, então são preservados.
 
-This filter is for the Express adapter (the default). On Fastify, use `res.status(...).send(...)` with `FastifyReply`, or `HttpAdapterHost`'s `httpAdapter.reply()` for both.
+Este filter é para o adaptador Express (o padrão). No Fastify, use `res.status(...).send(...)` com `FastifyReply`, ou o `httpAdapter.reply()` do `HttpAdapterHost` para os dois.
 
-An unparseable JSON body is a 400 from the body parser, which reaches the filter as a `BadRequestException`.
+Um body JSON impossível de interpretar é um 400 do body parser, que chega ao filter como `BadRequestException`.
 
-## Bootstrap options that change HTTP behaviour
+## Opções de bootstrap que mudam o comportamento HTTP
 
 ```typescript
 // main.ts
@@ -73,11 +73,11 @@ app.set('trust proxy', 1); // Express: behind one proxy, req.ip is the client's 
 await app.listen(process.env.PORT ?? 3000);
 ```
 
-- `setGlobalPrefix()` moves every controller route, health checks included, unless you `exclude` them; probes and load balancers then get 404s. `SwaggerModule.setup()` is not prefixed unless you pass `useGlobalPrefix: true`.
-- The JSON body limit defaults to 100 kB in Express. Raise it per need, not globally to megabytes.
-- Verify a webhook signature over `req.rawBody` (`@Req() req: RawBodyRequest<Request>`, with `import type { RawBodyRequest }`), never over `JSON.stringify(body)`, which is not the bytes the sender signed.
-- On the Node adapter, these are constructor options: `new NodeAdapter({ trustProxy: 'loopback' })` (a name or address list, no hop count), `querystringParser`, `maxParamLength`; `useBodyParser()` works the same (checked). Fastify: `new FastifyAdapter({ trustProxy: true })`.
-- Without `trust proxy`, every client behind a load balancer has the proxy's IP, so IP rate limits and logs lump everyone together. Trust only as many hops as you actually have.
+- `setGlobalPrefix()` muda toda rota de controller, health checks incluídos, a menos que você os `exclude`; probes e balanceadores de carga passam a receber 404. `SwaggerModule.setup()` não recebe o prefixo a menos que você passe `useGlobalPrefix: true`.
+- O limite de body JSON é 100 kB por padrão no Express. Aumente-o por necessidade, não globalmente para megabytes.
+- Verifique a assinatura de um webhook sobre `req.rawBody` (`@Req() req: RawBodyRequest<Request>`, com `import type { RawBodyRequest }`), nunca sobre `JSON.stringify(body)`, que não são os bytes que o remetente assinou.
+- No adaptador Node, estas são opções do construtor: `new NodeAdapter({ trustProxy: 'loopback' })` (uma lista de nomes ou endereços, sem contagem de hops), `querystringParser`, `maxParamLength`; `useBodyParser()` funciona igual (verificado). Fastify: `new FastifyAdapter({ trustProxy: true })`.
+- Sem `trust proxy`, todo cliente atrás de um balanceador de carga tem o IP do proxy, então limites de taxa por IP e logs juntam todo mundo. Confie apenas nos hops que você realmente tem.
 
 ## Request IDs
 
@@ -97,43 +97,43 @@ export class RequestIdInterceptor implements NestInterceptor {
 // AppModule providers: { provide: APP_INTERCEPTOR, useClass: RequestIdInterceptor }
 ```
 
-- Validate an incoming id before echoing it (length, characters): it lands in logs and response headers.
-- An interceptor runs after guards, so a request a guard refuses (401, 403, 429) gets no header from it. If every response must carry one, set it in middleware (`app.use((req, res, next) => { ...; next(); })` in `main.ts`), which runs first.
-- NestJS Observe adopts a well-formed incoming `x-request-id` as the trace id and stamps it on log lines (`nestjs-production`).
+- Valide um id recebido antes de devolvê-lo na resposta (tamanho, caracteres): ele vai parar em logs e headers de resposta.
+- Um interceptor roda depois dos guards, então um request que um guard recusa (401, 403, 429) não recebe o header dele. Se toda resposta precisar carregar um, defina-o em middleware (`app.use((req, res, next) => { ...; next(); })` no `main.ts`), que roda antes.
+- O NestJS Observe adota um `x-request-id` recebido bem-formado como trace id e o grava nas linhas de log (`nestjs-production`).
 
-## Reading the request
+## Lendo o request
 
-- `@Param('id')`, `@Query('cursor')`, `@Body()`, `@Headers('x-tenant-id')`, `@Ip()`: each with an optional `{ schema }` or pipes.
-- Your own: `export const TenantId = createParamDecorator((_: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest().headers['x-tenant-id'])`, used as `@TenantId({ schema: z.uuid() }) tenantId: string`.
-- Avoid `@Res()` without `passthrough: true`: you then own the whole response, and interceptors, `@HttpCode()` and serialization stop applying to that route.
+- `@Param('id')`, `@Query('cursor')`, `@Body()`, `@Headers('x-tenant-id')`, `@Ip()`: cada um com um `{ schema }` opcional ou pipes.
+- Um seu: `export const TenantId = createParamDecorator((_: unknown, ctx: ExecutionContext) => ctx.switchToHttp().getRequest().headers['x-tenant-id'])`, usado como `@TenantId({ schema: z.uuid() }) tenantId: string`.
+- Evite `@Res()` sem `passthrough: true`: você passa a ser dono da resposta inteira, e interceptors, `@HttpCode()` e serialização deixam de se aplicar àquela rota.
 
-## Response headers
+## Headers de resposta
 
-`@Header('Cache-Control', 'no-store')` for static ones; dynamic ones through `@Res({ passthrough: true }) res` and `res.setHeader(...)`, or an interceptor. Headers set before an exception is thrown survive it (the guard's `WWW-Authenticate`, the throttler's `Retry-After`).
+`@Header('Cache-Control', 'no-store')` para os estáticos; os dinâmicos por `@Res({ passthrough: true }) res` e `res.setHeader(...)`, ou um interceptor. Headers definidos antes de uma exceção ser lançada sobrevivem a ela (`WWW-Authenticate` do guard, `Retry-After` do throttler).
 
-## Lists
+## Listagens
 
-Page with a cursor, not an offset: `WHERE id > :cursor ORDER BY id LIMIT :limit + 1`. The extra row says whether there's a next page without a `COUNT(*)`, and inserts don't shift pages (`nestjs-data` has the query). Cap `limit` in the schema (`z.coerce.number().int().min(1).max(100).default(20)`), and return the next cursor (`{ items, nextCursor }`) or a `Link` header, whichever the contract names.
+Pagines por cursor, não por offset: `WHERE id > :cursor ORDER BY id LIMIT :limit + 1`. A linha extra diz se existe próxima página sem um `COUNT(*)`, e inserções não deslocam páginas (`nestjs-data` tem a query). Limite o `limit` no schema (`z.coerce.number().int().min(1).max(100).default(20)`), e retorne o próximo cursor (`{ items, nextCursor }`) ou um header `Link`, conforme o contrato definir.
 
-## Routing and serialization surprises (checked)
+## Surpresas de roteamento e serialização (verificado)
 
-- Named wildcards (Nest 11+, Express 5): with `@Get('files/{*path}')`, `/files/` and `/files/a/b` match (`path` is `['a', 'b']`) and `/files` is a 404; with `@Get('docs/*path')`, `/docs/a` matches and `/docs/` and `/docs` are 404s.
-- Query strings: `?filter[status]=done` arrives as `{ "filter[status]": "done" }`; after `app.set('query parser', 'extended')`, as `{ "filter": { "status": "done" } }`.
+- Wildcards nomeados (Nest 11+, Express 5): com `@Get('files/{*path}')`, `/files/` e `/files/a/b` casam (`path` é `['a', 'b']`) e `/files` dá 404; com `@Get('docs/*path')`, `/docs/a` casa e `/docs/` e `/docs` dão 404.
+- Query strings: `?filter[status]=done` chega como `{ "filter[status]": "done" }`; depois de `app.set('query parser', 'extended')`, como `{ "filter": { "status": "done" } }`.
 
-- Express adapter: `@Get(':id')` declared before `@Get('search')` in the same controller: `GET /notes/search` reaches `findOne` with `id = 'search'`. Static paths first. Node adapter, same controller: `/notes/search` reaches `search`, because it matches by specificity (both checked).
-- `ClassSerializerInterceptor` + `@Exclude() passwordHash` on an entity class: a returned instance goes out as `{"id":1,"email":"a@x.io"}`, but a plain object with the same fields goes out with `passwordHash`. Drizzle rows and most query results are plain objects.
-- An interceptor doing `map((data) => ({ data }))` turns an SSE event `{ data: { hello: 1 } }` into `data: {"data":{"hello":1}}`, with the event's `type` and `id` buried inside. Exclude `@Sse()` and streaming routes from response-wrapping interceptors.
+- Adaptador Express: `@Get(':id')` declarado antes de `@Get('search')` no mesmo controller: `GET /notes/search` cai em `findOne` com `id = 'search'`. Caminhos estáticos primeiro. Adaptador Node, mesmo controller: `/notes/search` cai em `search`, porque casa por especificidade (ambos verificados).
+- `ClassSerializerInterceptor` + `@Exclude() passwordHash` numa classe de entidade: uma instância retornada sai como `{"id":1,"email":"a@x.io"}`, mas um objeto simples com os mesmos campos sai com `passwordHash`. Rows do Drizzle e a maioria dos resultados de query são objetos simples.
+- Um interceptor fazendo `map((data) => ({ data }))` transforma um evento SSE `{ data: { hello: 1 } }` em `data: {"data":{"hello":1}}`, com o `type` e o `id` do evento enterrados lá dentro. Deixe rotas `@Sse()` e de streaming de fora dos interceptors que embrulham a resposta.
 
-## Ids that aren't numbers
+## Ids que não são números
 
-`ParseIntPipe` and `z.coerce.number()` answer 400 for `/notes/abc`. When the contract treats such an id as "not found", give the pipe that status (checked: `/items/abc` answers 404, `/items/7` gives the number 7):
+`ParseIntPipe` e `z.coerce.number()` respondem 400 para `/notes/abc`. Quando o contrato trata um id assim como "not found", dê esse status ao pipe (verificado: `/items/abc` responde 404, `/items/7` devolve o número 7):
 
 ```typescript
 @Get(':id')
 findOne(@Param('id', new ParseIntPipe({ errorHttpStatusCode: HttpStatus.NOT_FOUND })) id: number) { ... }
 ```
 
-Or parse it yourself, e.g. to reject values beyond `Number.MAX_SAFE_INTEGER` too:
+Ou faça você mesmo o parse, por exemplo para rejeitar também valores acima de `Number.MAX_SAFE_INTEGER`:
 
 ```typescript
 @Get(':id')
@@ -165,13 +165,13 @@ export class EventsController {
 }
 ```
 
-- An `EventsService` holding a `Subject` per user (or one `Subject` filtered by user id) is enough inside one process; across instances, use Redis pub/sub or a queue.
-- Guards and the user are resolved once, when the stream opens. A revoked token, key or session, or a deleted user, keeps receiving events until the stream is completed: see "Ending streams on revocation" below.
-- To send a first event at once (some clients wait for one), start the observable with it: `startWith({ type: 'ready', data: {} })`.
-- For keep-alive comments or full control of the bytes, a handler can also return a web `ReadableStream` or an async generator: https://docs.nestjs.com/http/streaming-responses.md
-- Shutting down with open streams: the HTTP server waits for open connections, so with a stream open `SIGTERM` doesn't stop the app (checked on Nest 12.5: still running 5 s later). Complete the streams in `beforeApplicationShutdown()`, which runs before the server closes (with `app.enableShutdownHooks()`); then it exits at once. `NestFactory.create(AppModule, { forceCloseConnections: true })` is the blunt alternative.
+- Um `EventsService` com um `Subject` por usuário (ou um único `Subject` filtrado por id de usuário) basta dentro de um processo; entre instâncias, use Redis pub/sub ou uma fila.
+- Guards e o usuário são resolvidos uma vez, quando o stream abre. Um token, key ou sessão revogados, ou um usuário excluído, continua recebendo eventos até o stream ser completado: veja "Encerrando streams na revogação" abaixo.
+- Para enviar um primeiro evento de imediato (alguns clientes esperam por um), comece o observable com ele: `startWith({ type: 'ready', data: {} })`.
+- Para comentários de keep-alive ou controle total dos bytes, um handler também pode retornar um `ReadableStream` web ou um generator assíncrono: https://docs.nestjs.com/http/streaming-responses.md
+- Encerrar com streams abertos: o servidor HTTP espera as conexões abertas, então com um stream aberto o `SIGTERM` não para a app (verificado no Nest 12.5: ainda rodando 5 s depois). Complete os streams em `beforeApplicationShutdown()`, que roda antes de o servidor fechar (com `app.enableShutdownHooks()`); então ela sai na hora. `NestFactory.create(AppModule, { forceCloseConnections: true })` é a alternativa bruta.
 
-## Ending streams on revocation
+## Encerrando streams na revogação
 
 ```typescript
 @Injectable()
@@ -197,4 +197,4 @@ return this.events.forUser(user.id).pipe(
 this.revocations.revoke(keyId);
 ```
 
-Checked: after `DELETE`, the open response ends and `finalize()` runs. With several instances, publish revocations over Redis (or poll the credential's status) so the instance holding the stream hears it.
+Verificado: depois do `DELETE`, a resposta aberta termina e `finalize()` roda. Com várias instâncias, publique as revogações por Redis (ou consulte o status da credencial) para que a instância que segura o stream fique sabendo.

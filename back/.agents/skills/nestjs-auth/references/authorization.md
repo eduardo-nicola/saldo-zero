@@ -1,10 +1,10 @@
-# @nestjs/authorization recipes
+# Receitas de @nestjs/authorization
 
-Tutorial and reference: https://docs.nestjs.com/security/authorization.md. Everything marked "checked" ran on Nest 12.5.1 with `@nestjs/authorization` 0.1.4 and `@nestjs/authentication` 0.1.6.
+Tutorial e referência: https://docs.nestjs.com/security/authorization.md. Tudo marcado como "verificado" rodou no Nest 12.5.1 com `@nestjs/authorization` 0.1.4 e `@nestjs/authentication` 0.1.6.
 
-Contents: register, policies, `before()`, policies with services, route checks, record checks in services, 401 or 403, errors and events, another authentication, testing, production.
+Conteúdo: registro, policies, `before()`, policies com services, checagens de rota, checagens de registro nos services, 401 ou 403, erros e eventos, outra autenticação, testes, produção.
 
-## Register
+## Registro
 
 ```typescript
 @Module({
@@ -17,8 +17,8 @@ Contents: register, policies, `before()`, policies with services, route checks, 
 export class AppModule {}
 ```
 
-- Global guards run in the order modules are scanned. With `AuthenticationModule` second, the app refuses to start.
-- **Deny by default** (checked): a handler with no `@Can()`, `@Can.Anyone()` or `@Public()` answers 403 to a signed-in user (401 to a guest), and the startup log lists every such handler: `AuthorizationGuard denies every call to AuthController.me, ...: they declare no check`. Read that line after adding the module: it's the list of routes you just closed.
+- Guards globais rodam na ordem em que os módulos são lidos. Com `AuthenticationModule` em segundo, o app se recusa a subir.
+- **Negar por padrão** (verificado): um handler sem `@Can()`, `@Can.Anyone()` ou `@Public()` responde 403 a um usuário autenticado (401 a um convidado), e o log de inicialização lista cada um desses handlers: `AuthorizationGuard denies every call to AuthController.me, ...: they declare no check`. Leia essa linha depois de adicionar o módulo: é a lista de rotas que você acabou de fechar.
 
 ## Policies
 
@@ -51,13 +51,13 @@ export class NotePolicy implements PolicyBefore<User> {
 }
 ```
 
-- An ability's first parameter is the user; it returns `boolean` or `Promise<boolean>`, and only a literal `true` allows.
-- Register the policy in its feature module's `providers` with the services it injects; `@Policy()` makes it injectable and the module finds it anywhere.
-- Policies must be singletons: a request-scoped policy, or one depending on a request-scoped provider, throws at startup. Pass per-request facts as arguments.
-- `before()` skips every ability of its policy, including rules that should bind admins too ("nobody refunds a shipped order"). For those, check the ability name `before()` receives, or keep them in a policy without a bypass.
-- Checked: with `before()` above, an admin creates past the quota (`createMore` never runs) and edits other users' notes; a user over the quota gets 403.
+- O primeiro parâmetro de uma ability é o usuário; ela devolve `boolean` ou `Promise<boolean>`, e somente um `true` literal permite.
+- Registre a policy em `providers` do módulo da feature, junto com os services que ela injeta; `@Policy()` a torna injetável e o módulo a encontra em qualquer lugar.
+- Policies precisam ser singletons: uma policy request-scoped, ou que dependa de um provider request-scoped, lança erro na inicialização. Passe fatos de cada requisição como argumentos.
+- `before()` pula toda ability da própria policy, inclusive regras que deveriam valer para admins também ("ninguém estorna um pedido já enviado"). Para esses casos, confira o nome da ability que `before()` recebe, ou mantenha-as numa policy sem atalho.
+- Verificado: com o `before()` acima, um admin cria acima da cota (`createMore` nunca roda) e edita notas de outros usuários; um usuário acima da cota recebe 403.
 
-## Route checks
+## Checagens de rota
 
 ```typescript
 @Controller('notes')
@@ -77,11 +77,11 @@ export class NotesController {
 }
 ```
 
-- `@Can()` is type-checked: a misspelt ability, or one that needs a record, doesn't compile on a route.
-- The argument function runs in the guard, before pipes: params are raw strings. Pass ids, not records (loading the record in the guard loads it twice and answers 403 before the handler can answer 404).
-- `@Can()` on the class applies to every method; `@Can.Anyone()` or `@Public()` on a method lifts it there.
+- `@Can()` é verificado por tipos: uma ability escrita errado, ou uma que precisa de um registro, não compila numa rota.
+- A função de argumentos roda no guard, antes dos pipes: params são strings cruas. Passe ids, não registros (carregar o registro no guard o carrega duas vezes e responde 403 antes de o handler poder responder 404).
+- `@Can()` na classe vale para todo método; `@Can.Anyone()` ou `@Public()` num método o libera ali.
 
-## Record checks in services
+## Checagens de registro nos services
 
 ```typescript
 @Injectable()
@@ -104,23 +104,23 @@ export class NotesService {
 }
 ```
 
-- `authorize()` throws on a denial; `can()` resolves to `true` or `false` and never throws. Checked: `can()` flags come out per row (`one:true`, `admin0:false`).
-- Each `can()` flag runs the ability once per row, async work included: cache slow lookups (limits, plans) per request.
-- Re-check state when you write: two requests can both pass `authorize()` on a `paid` order. Make the write conditional (`UPDATE ... WHERE status = 'paid'`).
-- Where existence is sensitive (sequential ids, other users' records), answer 404 instead of 403: scope the query by owner, so someone else's record is simply not found.
+- `authorize()` lança em caso de negação; `can()` resolve para `true` ou `false` e nunca lança. Verificado: os flags de `can()` saem por linha (`one:true`, `admin0:false`).
+- Cada flag de `can()` executa a ability uma vez por linha, trabalho assíncrono incluso: coloque em cache por requisição as buscas lentas (limites, planos).
+- Reconfira o estado na hora de escrever: duas requisições podem passar juntas no `authorize()` de um pedido `paid`. Faça a escrita ser condicional (`UPDATE ... WHERE status = 'paid'`).
+- Onde a existência é sensível (ids sequenciais, registros de outros usuários), responda 404 em vez de 403: restrinja a consulta pelo dono, para que o registro de outra pessoa simplesmente não seja encontrado.
 
-## 401 or 403
+## 401 ou 403
 
-| Caller | Status | From |
+| Chamador | Status | De |
 | --- | --- | --- |
-| No or bad credentials on a route that needs a user | 401 (`WWW-Authenticate`) | authentication, before any policy |
-| Guest on an optional route, policy denies `null` | 401 | authorization: signing in might change the answer |
-| Signed-in user, policy denies | 403 | authorization |
+| Sem credenciais ou com credenciais inválidas numa rota que exige usuário | 401 (`WWW-Authenticate`) | autenticação, antes de qualquer policy |
+| Convidado numa rota opcional, e a policy nega `null` | 401 | autorização: fazer sign-in pode mudar a resposta |
+| Usuário autenticado, e a policy nega | 403 | autorização |
 
-## Errors and events
+## Erros e eventos
 
-- `authorize()` throws `AuthorizationError` (`reason: 'unauthenticated' | 'forbidden'`, `status`, `policy`, `ability`). Leaving a handler, it becomes `UnauthorizedException`/`ForbiddenException`, so a global exception filter shapes it. Thrown in your own guard or middleware, it isn't mapped and becomes a 500: use `can()` there.
-- The 403 body doesn't name the ability. To know which check refused whom, subscribe to `AuthorizationEvents.events$` (checked: `forbidden:NotePolicy.createMore`, `forbidden:NotePolicy.administer`; guests stopped by authentication emit nothing here). `can()` returning `false` isn't a denial and emits nothing.
+- `authorize()` lança `AuthorizationError` (`reason: 'unauthenticated' | 'forbidden'`, `status`, `policy`, `ability`). Ao sair de um handler, ele vira `UnauthorizedException`/`ForbiddenException`, então um exception filter global o modela. Lançado num guard ou middleware seu, ele não é mapeado e vira um 500: use `can()` nesses casos.
+- O corpo do 403 não nomeia a ability. Para saber qual checagem negou quem, assine `AuthorizationEvents.events$` (verificado: `forbidden:NotePolicy.createMore`, `forbidden:NotePolicy.administer`; convidados barrados na autenticação não emitem nada aqui). Um `can()` que devolve `false` não é negação e não emite nada.
 
 ```typescript
 @Injectable()
@@ -133,12 +133,12 @@ export class DenialLog implements OnModuleInit {
 }
 ```
 
-## Another authentication
+## Outra autenticação
 
-- The guard reads the user from `request.user` (and the equivalents for WebSockets, microservices and GraphQL). With another authentication guard (Passport's `AuthGuard()`, your own), register it as `APP_GUARD` in a module imported before `AuthorizationModule`, never with `app.useGlobalGuards()` (those run after every `APP_GUARD`); the order check only goes by class names there, so it logs instead of refusing to start.
-- User elsewhere: `AuthorizationModule.forRoot({ getUser: (context) => ... })`. Authentication with `@UseGuards()` per route: `forRoot({ globalGuard: false })` and `@UseGuards(MyAuthGuard, AuthorizationGuard)`.
+- O guard lê o usuário de `request.user` (e dos equivalentes para WebSockets, microsserviços e GraphQL). Com outro guard de autenticação (o `AuthGuard()` do Passport, um seu), registre-o como `APP_GUARD` num módulo importado antes de `AuthorizationModule`, nunca com `app.useGlobalGuards()` (esses rodam depois de todo `APP_GUARD`); ali a checagem de ordem só compara nomes de classes, então ela registra um aviso em vez de recusar subir.
+- Usuário obtido de outro lugar: `AuthorizationModule.forRoot({ getUser: (context) => ... })`. Autenticação com `@UseGuards()` por rota: `forRoot({ globalGuard: false })` e `@UseGuards(MyAuthGuard, AuthorizationGuard)`.
 
-## Testing
+## Testes
 
 ```typescript
 // Unit: a policy is a plain class. Calling an ability directly skips before(); test before() on its own.
@@ -162,11 +162,11 @@ const moduleRef = await Test.createTestingModule({
 await expect(moduleRef.get(NotesService).create('x')).rejects.toMatchObject({ reason: 'forbidden', ability: 'createMore' });
 ```
 
-Checked with Vitest on the scaffold's config. End-to-end, sign in through the real route and check one allowed and one denied request per rule; `.overrideProvider(NotePolicy).useValue(...)` replaces a policy everywhere at once.
+Verificado com Vitest na configuração do scaffold. De ponta a ponta, faça sign-in pela rota real e confira uma requisição permitida e uma negada por regra; `.overrideProvider(NotePolicy).useValue(...)` substitui uma policy em todos os lugares de uma vez.
 
-## Production
+## Produção
 
-- Review every `@Can.Anyone()`: it opens the route to everyone authentication lets through, so its service must authorize.
-- Don't cache responses by URL on routes that check records: `CacheInterceptor` answers before the handler, so it would serve one user's record to another without asking the policy.
-- Hybrid apps: `connectMicroservice(..., { inheritAppConfig: true })`, or `@Can()` on message handlers isn't enforced.
-- Put record checks in services, not controllers, so HTTP handlers, resolvers and queue workers share them.
+- Reveja cada `@Can.Anyone()`: ele abre a rota para todos que a autenticação deixar passar, então o service dela precisa autorizar.
+- Não guarde respostas em cache por URL em rotas que fazem checagens de registro: `CacheInterceptor` responde antes do handler e serviria o registro de um usuário para outro sem consultar a policy.
+- Apps híbridos: `connectMicroservice(..., { inheritAppConfig: true })`, ou então `@Can()` em message handlers não é aplicado.
+- Coloque as checagens de registro nos services, não nos controllers, para que handlers HTTP, resolvers e workers de fila as compartilhem.

@@ -1,45 +1,45 @@
 ---
 name: nestjs-auth
-description: Sign-in, sessions, bearer tokens, API keys and permissions in a NestJS application with the first-party @nestjs/authentication and @nestjs/authorization packages - timing-safe password checks, a global guard with @Public(), policies with @Can(), and what to do when a task fixes the JWT secret or token format. Use when adding or changing authentication or authorization in a NestJS application.
+description: Sign-in, sessões, bearer tokens, API keys e permissões em uma aplicação NestJS com os pacotes de primeira classe @nestjs/authentication e @nestjs/authorization - verificação de senha timing-safe, um guard global com @Public(), policies com @Can(), e o que fazer quando uma tarefa corrige o segredo JWT ou o formato do token. Use ao adicionar ou alterar autenticação ou autorização em uma aplicação NestJS.
 license: MIT
 ---
 
-# Authentication and authorization in NestJS
+# Autenticação e autorização em NestJS
 
-Use the first-party packages rather than assembling auth from `@nestjs/jwt`, Passport and bcrypt:
+Use os pacotes de primeira classe em vez de montar auth com `@nestjs/jwt`, Passport e bcrypt:
 
 ```bash
 npm i @nestjs/authentication @nestjs/authorization
 ```
 
-- `@nestjs/authentication` (docs: https://docs.nestjs.com/security/authentication.md): a global guard that puts every route behind sign-in, `@Public()` to open one, `@Authenticate({ optional: true })`, `@CurrentUser()`, `PasswordHasher` (scrypt), sessions, `TokenService` (JWT access + rotating refresh tokens), `ApiKeyProvider`, TOTP, magic links, OIDC. No third-party dependencies.
-- `@nestjs/authorization` (docs: https://docs.nestjs.com/security/authorization.md): policies as providers, `@Can(Policy, 'ability')` on routes, `AuthorizationService.authorize()` in services. Denies a route that declares no check.
+- `@nestjs/authentication` (docs: https://docs.nestjs.com/security/authentication.md): um guard global que coloca toda rota atrás de sign-in, `@Public()` para abrir uma delas, `@Authenticate({ optional: true })`, `@CurrentUser()`, `PasswordHasher` (scrypt), sessões, `TokenService` (JWT de acesso + refresh tokens com rotação), `ApiKeyProvider`, TOTP, magic links, OIDC. Sem dependências de terceiros.
+- `@nestjs/authorization` (docs: https://docs.nestjs.com/security/authorization.md): policies como providers, `@Can(Policy, 'ability')` nas rotas, `AuthorizationService.authorize()` nos services. Nega qualquer rota que não declare verificação.
 
-## Rules that matter
+## Regras que importam
 
-- **Check passwords with `PasswordHasher.verify(password, found?.passwordHash)`**, and only then decide. With no user it checks a dummy hash, so an unknown email takes as long as a wrong password. Never `if (!user) throw` before the hash check: the faster answer tells anyone which emails are registered. Hash with `passwordHasher.hash()`; inject `PasswordHasher` (the module provides it).
-- **Sign-in is `@Post()` + `@HttpCode(200)`**: it creates nothing, so not 201.
-- **`accessToken.key` must be at least 32 bytes** for HS256 (`openssl rand -base64 32`); a shorter one stops the app at startup. Never hash, pad or derive a longer key from a short secret: tokens are then signed with a different key, and anything that verifies them with the configured secret rejects them.
-- **When the task fixes the secret or the token format** (a given `JWT_SECRET`, a default value, tokens other services verify), keep it exactly. If it's under 32 bytes, sign and verify with `@nestjs/jwt` using that secret, and plug verification into `@nestjs/authentication` as your own `AuthenticationProvider`, so the global guard, `@Public()` and `@CurrentUser()` still work. Say in your summary that the secret is too short for production. Code: [references/authentication.md](references/authentication.md#a-secret-the-task-fixes).
-- **Refresh tokens rotate and detect theft.** `TokenService.refresh()` spends each refresh token; a reused one is a 401 and revokes its whole family, so the client must sign in again. Access tokens stay valid until they expire: keep `ttl` short.
-- **Services read the user from `AuthenticationContext`** (`requireUser()`), a singleton backed by `AsyncLocalStorage`: no request-scoped providers, and `run({ user }, fn)` for workers and tests.
-- **Load the user on every request** in the provider's `validate()`/`authenticate()`, and read roles from it, not from token claims: a role change or a deleted user then takes effect at once.
-- **Global guards run in import order**: import `AuthenticationModule` before `AuthorizationModule` (the app refuses to start otherwise). A custom guard that sets `request.user` goes in as `APP_GUARD` before `AuthorizationModule`.
-- **`@nestjs/authorization` denies every route that declares nothing**: once `AuthorizationModule` is imported, a signed-in user gets 403 on any handler without `@Can()`, `@Can.Anyone()` or `@Public()` (the startup log lists them). Adding it to an existing app, put `@Can.Anyone()` on routes any signed-in user may call (e.g. `GET /me`, the user's own resources) and re-test them.
-- **401 vs 403**: no or bad credentials is 401 (the guard's), signed in but not allowed is 403 (`@Can()` or `ForbiddenException`).
-- **Streams authenticate once.** An open SSE or WebSocket connection keeps its user after the token, API key or session is revoked, or the user is deleted. It is easy to miss. End the stream when its credential is revoked: `takeUntil()` on a revocation signal, shown in `nestjs-feature`'s `references/http.md`.
-- **Response bodies.** The guard's 401 is an `HttpException` (`{ statusCode, message, errorCode }` plus a `WWW-Authenticate` header): a global exception filter can reshape it like any other error.
-- **Cost.** At its default cost a hash takes ~0.3 s and 128 MiB, on the libuv threadpool. Tests override it: `.overrideProvider(PasswordHasher).useValue(new PasswordHasher({ logN: 10 }))`. Throttle sign-in (`nestjs-production`).
-- **In-memory stores.** Sessions and refresh tokens live in memory until you register a store, and with `NODE_ENV=production` the module refuses to start that way. A bearer-only API can turn refresh tokens off: `refreshToken: false`.
+- **Verifique senhas com `PasswordHasher.verify(password, found?.passwordHash)`** e só então decida. Sem usuário, ele confere um hash dummy, então um e-mail desconhecido demora tanto quanto uma senha errada. Nunca faça `if (!user) throw` antes de conferir o hash: a resposta mais rápida revela a qualquer um quais e-mails estão registrados. Gere o hash com `passwordHasher.hash()`; injete `PasswordHasher` (o módulo fornece).
+- **Sign-in é `@Post()` + `@HttpCode(200)`**: não cria nada, então não é 201.
+- **`accessToken.key` precisa ter pelo menos 32 bytes** para HS256 (`openssl rand -base64 32`); uma menor derruba o app na inicialização. Nunca faça hash, padding nem derive uma chave mais longa a partir de um segredo curto: os tokens passam a ser assinados com outra chave, e qualquer coisa que os valide com o segredo configurado os rejeita.
+- **Quando a tarefa corrige o segredo ou o formato do token** (um `JWT_SECRET` dado, um valor padrão, tokens que outros serviços validam), mantenha exatamente como está. Se tiver menos de 32 bytes, assine e valide com `@nestjs/jwt` usando esse segredo, e plugue a validação no `@nestjs/authentication` como um `AuthenticationProvider` seu, para que o guard global, `@Public()` e `@CurrentUser()` continuem funcionando. Diga no seu resumo que o segredo é curto demais para produção. Código: [references/authentication.md](references/authentication.md#um-segredo-que-a-tarefa-corrige).
+- **Refresh tokens rotacionam e detectam roubo.** `TokenService.refresh()` gasta cada refresh token; reutilizar um devolve 401 e revoga a família inteira, então o cliente precisa fazer sign-in de novo. Access tokens continuam válidos até expirar: mantenha `ttl` curto.
+- **Services leem o usuário de `AuthenticationContext`** (`requireUser()`), um singleton baseado em `AsyncLocalStorage`: nada de providers request-scoped, e `run({ user }, fn)` para workers e testes.
+- **Carregue o usuário em toda requisição** no `validate()`/`authenticate()` do provider, e leia as roles dele, não das claims do token: uma mudança de role ou um usuário excluído passa a valer na hora.
+- **Guards globais rodam na ordem de import**: importe `AuthenticationModule` antes de `AuthorizationModule` (o app se recusa a subir ao contrário). Um guard custom que define `request.user` entra como `APP_GUARD` antes de `AuthorizationModule`.
+- **`@nestjs/authorization` nega toda rota que não declara nada**: depois que `AuthorizationModule` é importado, um usuário autenticado recebe 403 em qualquer handler sem `@Can()`, `@Can.Anyone()` ou `@Public()` (o log de inicialização lista todas). Ao adicionar a um app existente, coloque `@Can.Anyone()` nas rotas que qualquer usuário autenticado pode chamar (por exemplo `GET /me`, os próprios recursos do usuário) e teste-as de novo.
+- **401 vs 403**: credencial ausente ou inválida é 401 (a do guard); autenticado mas sem permissão é 403 (`@Can()` ou `ForbiddenException`).
+- **Streams autenticam uma única vez.** Uma conexão SSE ou WebSocket aberta mantém seu usuário depois que o token, a API key ou a sessão é revogada, ou que o usuário é excluído. É fácil deixar passar. Encerre o stream quando a credencial dele for revogada: `takeUntil()` num sinal de revogação, mostrado em `references/http.md` de `nestjs-feature`.
+- **Corpos de resposta.** O 401 do guard é um `HttpException` (`{ statusCode, message, errorCode }` mais um header `WWW-Authenticate`): um exception filter global pode remodelá-lo como qualquer outro erro.
+- **Custo.** No custo padrão, um hash leva ~0,3 s e 128 MiB, no threadpool do libuv. Testes sobrescrevem: `.overrideProvider(PasswordHasher).useValue(new PasswordHasher({ logN: 10 }))`. Aplique throttling no sign-in (`nestjs-production`).
+- **Armazenamento em memória.** Sessões e refresh tokens vivem em memória até você registrar um store, e com `NODE_ENV=production` o módulo se recusa a subir nesse modo. Uma API só de bearer pode desligar refresh tokens: `refreshToken: false`.
 
-## Pick the setup
+## Escolha o setup
 
-| The app needs | Use |
+| O app precisa | Use |
 | --- | --- |
-| Bearer JWTs it issues itself, secret up to you | `accessToken` options + `JwtBearerProvider` + `TokenService.issue()` |
-| A secret or token format fixed by the task | `@nestjs/jwt` + your own `AuthenticationProvider` |
-| Browser sessions | `SessionCookieProvider` + `SignInService.signIn()` |
-| Keys for scripts and partners | `ApiKeyProvider` (keys `prefix_<id>_<secret>`, stored as SHA-256) or your own provider for another header; manage keys only from a session (`@Authenticate({ providers: [SessionAuth] })`), so a leaked key can't mint more |
-| Roles or ownership checks | `@nestjs/authorization` policies |
+| Bearer JWTs emitidos por você, segredo à sua escolha | opções de `accessToken` + `JwtBearerProvider` + `TokenService.issue()` |
+| Um segredo ou formato de token corrigido pela tarefa | `@nestjs/jwt` + um `AuthenticationProvider` seu |
+| Sessões de navegador | `SessionCookieProvider` + `SignInService.signIn()` |
+| Chaves para scripts e parceiros | `ApiKeyProvider` (chaves `prefix_<id>_<secret>`, guardadas como SHA-256) ou um provider seu para outro header; gerencie chaves só a partir de uma sessão (`@Authenticate({ providers: [SessionAuth] })`), para que uma chave vazada não consiga gerar outras |
+| Checagens de role ou de posse | policies de `@nestjs/authorization` |
 
-Code for each row, checked against `@nestjs/authentication` 0.1.6 and `@nestjs/authorization` 0.1.4: [references/authentication.md](references/authentication.md), [references/authorization.md](references/authorization.md).
+Código para cada linha, verificado contra `@nestjs/authentication` 0.1.6 e `@nestjs/authorization` 0.1.4: [references/authentication.md](references/authentication.md), [references/authorization.md](references/authorization.md).

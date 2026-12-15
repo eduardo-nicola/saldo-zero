@@ -1,81 +1,81 @@
-# Structure: where code goes, how to organize modules, what to avoid
+# Estrutura: onde o código fica, como organizar modules, o que evitar
 
-Conventions an experienced Nest team follows, and the ones coding agents most often get wrong.
+Convenções que um time experiente de Nest segue, e as que agentes de código mais erram.
 
-## Where logic goes
+## Onde a lógica fica
 
-1. **Controllers do HTTP only**: read params, call one service method, set status codes and headers. No business rules, no queries.
-2. **Services hold the use cases and rules** ("an archived note can't be edited"). They don't know about HTTP: no `Request`, `Response` or `@Res()` in them, so a queue worker or a CLI command can call them too.
-3. **Data access lives in repositories** (your own class, or the ORM's repository behind a service), never in controllers, and never as raw SQL scattered across services.
-4. **Shape at the edge, rules in the service.** Types, lengths and formats go in the schema or DTO; checks that need the database ("email taken", "over quota") go in the service.
-5. **Permissions:** route-level checks with `@Can()`, record-level checks in the service after loading the record (`nestjs-auth`).
-6. **Response shapes in one place per resource**: a mapper function or a response class, not ad hoc spreads in each handler. Never return ORM entities or rows directly: they leak password hashes, internal columns and lazy relations.
-7. **Cross-cutting concerns go in the building block made for them:** authentication and access in guards; logging, timing and response mapping in interceptors; the error body in one exception filter; parsing and transformation in pipes; raw request work before routing in middleware. Business rules go in none of them.
-8. **Services throw Nest exceptions** (`NotFoundException`, `ConflictException`, ...) instead of returning `null` or error codes that every controller has to translate.
+1. **Controllers fazem só HTTP**: ler params, chamar um método de service, definir status codes e headers. Nenhuma regra de negócio, nenhuma query.
+2. **Services guardam os casos de uso e as regras** ("uma nota arquivada não pode ser editada"). Eles não sabem nada de HTTP: nada de `Request`, `Response` ou `@Res()` neles, para que um queue worker ou um comando de CLI também possa chamá-los.
+3. **O acesso a dados vive nos repositories** (uma classe sua, ou o repository do ORM atrás de um service), nunca em controllers, e nunca como SQL cru espalhado pelos services.
+4. **Formato na borda, regras no service.** Tipos, tamanhos e formatos vão no schema ou no DTO; checagens que precisam do banco de dados ("e-mail em uso", "acima da cota") vão no service.
+5. **Permissões:** checagens de rota com `@Can()`, checagens por registro no service depois de carregar o registro (`nestjs-auth`).
+6. **Formatos de resposta em um só lugar por recurso**: uma função de mapeamento ou uma classe de resposta, não spreads improvisados em cada handler. Nunca retorne entidades ou rows do ORM diretamente: elas vazam hashes de senha, colunas internas e lazy relations.
+7. **Preocupações transversais vão no bloco feito para elas:** autenticação e acesso em guards; logging, medição de tempo e mapeamento de resposta em interceptors; o error body em um único exception filter; parsing e transformação em pipes; trabalho cru sobre o request antes do roteamento em middleware. Regras de negócio não vão em nenhum deles.
+8. **Services lançam exceções do Nest** (`NotFoundException`, `ConflictException`, ...) em vez de retornar `null` ou códigos de error que todo controller precisa traduzir.
 
-## Modules and features
+## Modules e features
 
-9. **One module per feature or business capability** (`notes`, `billing`, `identity`), never per technical layer: no top-level `controllers/`, `services/` or `repositories/` folders.
-10. **A feature folder holds everything about it:** module, controller, service, repository, DTOs or schemas, policy, and its tests. Everything about notes is in `src/notes/`.
-11. **Export as little as possible.** A module's `exports` are its public API: only what other modules actually inject.
-12. **Reading another feature's table:** register that table's repository in your own module (`TypeOrmModule.forFeature([Note])` in the module that needs it; with Drizzle, import the table and query it) rather than importing the other feature's module. Feature modules importing each other is how circular module dependencies start. Go through the owning feature's service only when the operation has to run that feature's rules or side effects.
-13. **Shared infrastructure gets its own modules** (database, config, mail, logging), imported where needed. Avoid `@Global()` in general, and always for feature modules: a global module hides who depends on what, and makes modules impossible to test or move on their own. Packages that register themselves globally (`ConfigModule` with `isGlobal`, the database module) are the usual exception.
-14. **No catch-all `SharedModule` or `CommonModule`** that everything imports. Pure helpers go in plain files; anything with dependencies goes in a small, focused module.
-15. **The root `AppModule` composes**: feature modules, infrastructure modules and app-wide providers (`APP_GUARD`, `APP_FILTER`, ...). No feature controllers or services of its own.
-16. **A cycle between feature modules means a boundary is wrong.** Extract what both need into a third module, register the repository you need (item 12), or communicate through events. `forwardRef()` is the last resort.
-17. **Side effects across features** ("when a user is deleted, cancel their reminders"): a domain event (`@nestjs/event-emitter`) or a queued job when it needn't happen in the same transaction; a direct service call when it must.
+9. **Um module por feature ou capacidade de negócio** (`notes`, `billing`, `identity`), nunca por camada técnica: nada de pastas `controllers/`, `services/` ou `repositories/` na raiz.
+10. **A pasta da feature guarda tudo sobre ela:** module, controller, service, repository, DTOs ou schemas, policy e os testes dela. Tudo sobre notes fica em `src/notes/`.
+11. **Exporte o mínimo possível.** Os `exports` de um module são a API pública dele: apenas o que outros modules realmente injetam.
+12. **Para ler a tabela de outra feature:** registre o repository daquela tabela no seu próprio module (`TypeOrmModule.forFeature([Note])` no module que precisa dela; com Drizzle, importe a tabela e consulte-a) em vez de importar o module da outra feature. Feature modules importando uns aos outros é como começam as dependências circulares entre modules. Passe pelo service da feature dona apenas quando a operação precisa executar as regras ou os efeitos colaterais daquela feature.
+13. **Infraestrutura compartilhada ganha modules próprios** (banco de dados, config, mail, logging), importados onde precisa. Evite `@Global()` em geral, e sempre para feature modules: um module global esconde quem depende de quê e torna os modules impossíveis de testar ou mover sozinhos. Pacotes que se registram globalmente (`ConfigModule` com `isGlobal`, o module de banco de dados) são a exceção de sempre.
+14. **Nada de `SharedModule` ou `CommonModule` pega-tudo** que todo mundo importa. Helpers puros vão em arquivos simples; qualquer coisa com dependências vai num module pequeno e focado.
+15. **O `AppModule` raiz compõe**: feature modules, infrastructure modules e providers da aplicação inteira (`APP_GUARD`, `APP_FILTER`, ...). Sem controllers ou services de feature próprios nele.
+16. **Um ciclo entre feature modules significa que uma fronteira está errada.** Extraia o que ambos precisam para um terceiro module, registre o repository de que precisa (item 12), ou comunique por eventos. `forwardRef()` é o último recurso.
+17. **Efeitos colaterais entre features** ("quando um usuário é excluído, cancele os lembretes dele"): um evento de domínio (`@nestjs/event-emitter`) ou um job enfileirado quando não precisa acontecer na mesma transação; uma chamada direta de service quando precisa.
 
-## Configuration
+## Configuração
 
-18. All configuration through `@nestjs/config` with a schema validated at startup; no `process.env` reads scattered through services.
-19. Typed namespaces (`registerAs('database', () => ({...}))`, injected with `@Inject(databaseConfig.KEY)`) instead of string keys everywhere.
-20. Module options from configuration: `forRootAsync({ inject: [ConfigService], useFactory })`, not `forRoot({ secret: process.env.X })`.
-21. Secrets never in code or committed files; a separate key per environment.
+18. Toda a configuração por `@nestjs/config` com um schema validado no startup; nenhuma leitura de `process.env` espalhada pelos services.
+19. Namespaces tipados (`registerAs('database', () => ({...}))`, injetados com `@Inject(databaseConfig.KEY)`) em vez de string keys por toda parte.
+20. Opções de module vindas da configuração: `forRootAsync({ inject: [ConfigService], useFactory })`, não `forRoot({ secret: process.env.X })`.
+21. Segredos nunca em código nem em arquivos commitados; uma chave separada por ambiente.
 
-## Code style
+## Estilo de código
 
-22. **Constructor injection only.** `new SomeService()` inside a provider bypasses the container: its dependencies, lifecycle hooks and test overrides stop applying.
-23. **Abstractions where there's a second implementation or a test seam** (a payment provider, a mailer): an interface plus a token. Not an interface and token for every class.
-24. **Providers are stateless singletons.** Per-request data comes from arguments or a context service (`AuthenticationContext`), never from fields.
-25. **Small, single-purpose services.** Split one that injects many unrelated collaborators, or whose methods share nothing.
-26. **Nest's naming:** `notes.module.ts`/`NotesModule`, `notes.controller.ts`/`NotesController`, `notes.service.ts`/`NotesService`, `notes.service.spec.ts`; DTO classes end in `Dto` (`CreateNoteDto`, `UpdateNoteDto`, `NoteResponseDto`) in `create-note.dto.ts`, and schemas in `notes.schemas.ts` (`createNoteSchema`, type `CreateNote`). The CLI, tools and other developers look for these names.
-27. **DTOs per use case**: create, update and response are separate types, not one entity class used as input, output and table at once. Blurring them is how a read-then-`save()` update resurrects deleted rows and how password hashes reach responses.
+22. **Injeção via construtor apenas.** `new SomeService()` dentro de um provider contorna o container: as dependências dele, os lifecycle hooks e os overrides de teste deixam de se aplicar.
+23. **Abstrações onde existe uma segunda implementação ou uma costura de teste** (um provedor de pagamento, um mailer): uma interface mais um token. Não uma interface e um token para cada classe.
+24. **Providers são singletons sem estado.** Dados por request vêm dos argumentos ou de um context service (`AuthenticationContext`), nunca de campos.
+25. **Services pequenos e de propósito único.** Separe um que injeta muitos colaboradores não relacionados, ou cujos métodos não compartilham nada.
+26. **Nomenclatura do Nest:** `notes.module.ts`/`NotesModule`, `notes.controller.ts`/`NotesController`, `notes.service.ts`/`NotesService`, `notes.service.spec.ts`; classes de DTO terminam em `Dto` (`CreateNoteDto`, `UpdateNoteDto`, `NoteResponseDto`) em `create-note.dto.ts`, e schemas em `notes.schemas.ts` (`createNoteSchema`, tipo `CreateNote`). A CLI, as ferramentas e os outros desenvolvedores procuram esses nomes.
+27. **DTOs por caso de uso**: create, update e response são tipos separados, não uma única classe de entidade usada como entrada, saída e tabela ao mesmo tempo. Misturá-los é como um update com read-then-`save()` ressuscita linhas excluídas e como hashes de senha chegam às respostas.
 
 ## Performance
 
-28. **For throughput, use the Node adapter.** `@nestjs/platform-node`'s `NodeAdapter` (Nest 12.3+) is the fastest adapter: about 50% more requests per second than Express and about 5% more than Fastify in Nest's benchmarks, with Express-style request/response helpers, so most Express middleware works unchanged. Express (the scaffold's default) stays the safe choice when the app relies on Express APIs the Node adapter doesn't implement (`res.render()`, `res.download()`, ...); Fastify when you need its plugins. Docs: `/http/performance`.
-    - Adapter differences to know (checked on 12.5): the Node and Fastify adapters match routes by specificity, Express in declaration order; trusted proxies are a constructor option on Node and Fastify (`new NodeAdapter({ trustProxy: 'loopback' })`), `app.set('trust proxy', 1)` on Express; e2e tests must pass the same adapter to `createNestApplication(new NodeAdapter())`, or they run on Express.
-    - The adapter is a small part of each request: a route waiting on a database gains little. It matters for light routes at high request rates.
-29. **Never block the event loop.** One Node process serves every request on one thread: a CPU-heavy loop (image or PDF processing, big JSON transforms, compression, synchronous crypto such as `bcrypt.hashSync`/`scryptSync`, regexes on untrusted input) stalls every other request on the instance. Move such work to a queue worker (`@nestjs/bullmq`) or a `worker_threads` pool, use the async APIs, and stream large payloads instead of building them in memory.
+28. **Para throughput, use o adaptador Node.** O `NodeAdapter` de `@nestjs/platform-node` (Nest 12.3+) é o adaptador mais rápido: cerca de 50% mais requests por segundo que o Express e cerca de 5% mais que o Fastify nos benchmarks do Nest, com helpers de request/response no estilo Express, então a maioria dos middlewares Express funciona sem mudança. O Express (o padrão do scaffold) continua a escolha segura quando a app depende de APIs do Express que o adaptador Node não implementa (`res.render()`, `res.download()`, ...); o Fastify quando você precisa dos plugins dele. Docs: `/http/performance`.
+    - Diferenças entre adaptadores a conhecer (verificado no 12.5): os adaptadores Node e Fastify casam rotas por especificidade, o Express por ordem de declaração; proxies confiáveis são opção do construtor no Node e no Fastify (`new NodeAdapter({ trustProxy: 'loopback' })`), `app.set('trust proxy', 1)` no Express; testes e2e precisam passar o mesmo adaptador para `createNestApplication(new NodeAdapter())`, ou rodam no Express.
+    - O adaptador é uma parte pequena de cada request: uma rota que espera o banco de dados ganha pouco. Ele importa em rotas leves com alta taxa de requests.
+29. **Nunca bloqueie o event loop.** Um processo Node atende todos os requests em uma thread: um loop pesado de CPU (processamento de imagem ou PDF, grandes transformações de JSON, compressão, criptografia síncrona como `bcrypt.hashSync`/`scryptSync`, regexes sobre entrada não confiável) trava todos os outros requests da instância. Mova esse trabalho para um queue worker (`@nestjs/bullmq`) ou um pool de `worker_threads`, use as APIs assíncronas, e faça streaming de payloads grandes em vez de montá-los na memória.
 
-## Errors and logs
+## Errors e logs
 
-30. One global exception filter for the error body; log unexpected errors there, once.
-31. Don't catch just to log and rethrow. Catch to handle (retry, fall back, map to a domain error) or to add context.
-32. A `Logger` per class (`new Logger(NotesService.name)`) with structured params; never `console.log`.
-33. Instrument from day one (NestJS Observe, `nestjs-production`), not after the first incident.
+30. Um único exception filter global para o error body; registre ali os errors inesperados, uma vez só.
+31. Não capture só para logar e relançar. Capture para tratar (retentar, recorrer a um fallback, mapear para um error de domínio) ou para adicionar contexto.
+32. Um `Logger` por classe (`new Logger(NotesService.name)`) com parâmetros estruturados; nunca `console.log`.
+33. Instrumente desde o primeiro dia (NestJS Observe, `nestjs-production`), não depois do primeiro incidente.
 
-## What to avoid
+## O que evitar
 
-34. Request-scoped providers for convenience: the scope spreads to every dependent and costs an instance chain per request.
-35. `@Res()` without `passthrough: true`.
-36. Business rules in guards, interceptors, middleware or custom decorators: hidden, hard to find, hard to test. A decorator carries metadata or extracts a parameter; it doesn't query the database.
-37. "God" services (`UsersService` doing sign-in, profile, billing and email).
-38. Copy-pasted helpers across features; extract them once.
-39. Deep inheritance between services or controllers; compose instead.
-40. Architecture beyond the problem: CQRS, ports-and-adapters layers, or repositories wrapping repositories in a small app. Start with module, controller, service and repository; add structure when a feature needs it.
-41. Microservices before they're needed. A modular monolith with clean module boundaries (items 9-17) splits later.
-42. `synchronize: true` in production, `any`-typed bodies, "temporarily" disabled validation, TypeScript `strict` off.
-43. Barrel files (`index.ts` re-exporting a feature) inside an app: they make circular imports easy, which show up as `undefined` providers at startup.
+34. Providers request-scoped por conveniência: o escopo se espalha para cada dependente e custa uma cadeia de instâncias por request.
+35. `@Res()` sem `passthrough: true`.
+36. Regras de negócio em guards, interceptors, middleware ou decorators customizados: escondidas, difíceis de achar, difíceis de testar. Um decorator carrega metadata ou extrai um parâmetro; ele não consulta o banco de dados.
+37. Services "Deus" (`UsersService` fazendo sign-in, perfil, billing e e-mail).
+38. Helpers copiados e colados entre features; extraia-os uma vez.
+39. Herança profunda entre services ou controllers; componha em vez disso.
+40. Arquitetura além do problema: CQRS, camadas de ports-and-adapters, ou repositories embrulhando repositories numa aplicação pequena. Comece com module, controller, service e repository; adicione estrutura quando uma feature precisar.
+41. Microsserviços antes de serem necessários. Um monólito modular com fronteiras de module limpas (itens 9-17) se separa depois.
+42. `synchronize: true` em produção, bodies tipados como `any`, validação desativada "temporariamente", TypeScript `strict` desligado.
+43. Barrel files (`index.ts` reexportando uma feature) dentro de uma app: eles facilitam imports circulares, que aparecem como providers `undefined` no startup.
 
-## Testing and change
+## Testes e mudanças
 
-44. Rules live in services and policies, so they're unit-testable without HTTP (`nestjs-testing`).
-45. A feature module boots on its own in a test with its dependencies stubbed. If it can't, its boundaries leak.
-46. One change carries its whole feature: module wiring, schema or DTO, migration, tests and the OpenAPI description together.
+44. Regras vivem em services e policies, então são testáveis em unidade sem HTTP (`nestjs-testing`).
+45. Um feature module sobe sozinho num teste com as dependências stubbed. Se não sobe, as fronteiras dele vazam.
+46. Uma mudança carrega a feature inteira: fiação do module, schema ou DTO, migration, testes e a descrição OpenAPI juntos.
 
-## Growing
+## Crescendo
 
-47. Dozens of modules: group them by domain (`src/catalog/products`, `src/catalog/categories`); module boundaries become ownership lines between teams.
-48. Code shared between several apps (an API and a worker) goes in workspace libraries (`nest g library`); one app doesn't need libraries.
-49. External clients: version the API (`app.enableVersioning()`), and never change a released response shape silently.
+47. Dezenas de modules: agrupe-os por domínio (`src/catalog/products`, `src/catalog/categories`); as fronteiras de module viram linhas de posse entre times.
+48. Código compartilhado entre várias apps (uma API e um worker) vai em bibliotecas de workspace (`nest g library`); uma app sozinha não precisa de bibliotecas.
+49. Clientes externos: faça versioning da API (`app.enableVersioning()`), e nunca mude em silêncio um formato de resposta já publicado.

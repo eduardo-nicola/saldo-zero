@@ -1,8 +1,8 @@
-# Testing recipes
+# Receitas de teste
 
-Every recipe here ran with Vitest 4 on the configuration `nest new` generates (Nest 12.5.1, `@nestjs/authentication` 0.1.6, `@nestjs/authorization` 0.1.4, `@nestjs/throttler` 6.8.0, Supertest). Docs: https://docs.nestjs.com/fundamentals/testing.md; testing sections of `/security/authentication` and `/security/authorization`.
+Todas as receitas aqui rodaram com Vitest 4 na configuração que o `nest new` gera (Nest 12.5.1, `@nestjs/authentication` 0.1.6, `@nestjs/authorization` 0.1.4, `@nestjs/throttler` 6.8.0, Supertest). Docs: https://docs.nestjs.com/fundamentals/testing.md; seções de teste de `/security/authentication` e `/security/authorization`.
 
-## A unit test with the container
+## Um teste unitário com o container
 
 ```typescript
 import { Test } from '@nestjs/testing';
@@ -30,9 +30,9 @@ describe('NotesService', () => {
 });
 ```
 
-`useMocker((token) => ...)` stubs every dependency you didn't list, for classes with many collaborators.
+`useMocker((token) => ...)` gera um stub para toda dependência que você não listou, para classes com muitos colaboradores.
 
-## Policies and services with the real authorization
+## Policies e serviços com a autorização real
 
 ```typescript
 // A policy is a class: construct it. Calling an ability directly skips before(); test before() too.
@@ -56,7 +56,7 @@ const moduleRef = await Test.createTestingModule({
 await expect(moduleRef.get(NotesService).create('x')).rejects.toMatchObject({ reason: 'forbidden', ability: 'createMore' });
 ```
 
-## End to end
+## End-to-end
 
 ```typescript
 // test/notes.e2e-spec.ts
@@ -117,7 +117,7 @@ describe('Notes (e2e)', () => {
 });
 ```
 
-## Replacing a global guard
+## Substituindo uma guard global
 
 ```typescript
 // app module (or the rate-limit module)
@@ -127,7 +127,7 @@ providers: [
 ],
 ```
 
-Checked with a limit of 1 request: with this registration, `.overrideProvider(ThrottlerGuard).useValue({ canActivate: () => true })` let three requests through. With `{ provide: APP_GUARD, useClass: ThrottlerGuard }`, the second request was a 429 under `.overrideGuard(ThrottlerGuard)` and under `.overrideProvider(ThrottlerGuard)` alike: the `useClass` instance belongs to the `APP_GUARD` token, which neither override reaches. `.overrideGuard()` is for guards bound with `@UseGuards()`.
+Verificado com um limite de 1 requisição: com este registro, `.overrideProvider(ThrottlerGuard).useValue({ canActivate: () => true })` deixou três requisições passarem. Com `{ provide: APP_GUARD, useClass: ThrottlerGuard }`, a segunda requisição retornou 429 tanto sob `.overrideGuard(ThrottlerGuard)` quanto sob `.overrideProvider(ThrottlerGuard)`: a instância do `useClass` pertence ao token `APP_GUARD`, que nenhum dos dois overrides alcança. `.overrideGuard()` é para guards vinculadas com `@UseGuards()`.
 
 ## Server-Sent Events
 
@@ -146,10 +146,10 @@ it('streams three ticks', async () => {
 });
 ```
 
-This works for a stream that completes. For an endless one, listen on a port (`await app.listen(0)`), read with `fetch()` and its body reader, and abort the request once the events you expect have arrived.
+Isto funciona para um stream que termina. Para um sem fim, escute em uma porta (`await app.listen(0)`), leia com `fetch()` e seu body reader, e aborte a requisição quando os eventos que você espera tiverem chegado.
 
 ## Databases
 
-- A temporary file per test file (above), or a schema per file on PostgreSQL; PGlite runs PostgreSQL in-process with no server (`drizzle-orm/pglite`). Apply the real migrations, not `synchronize`, so the tests check them too.
-- Override the database provider when the module creates it from config you can't set early: `.overrideProvider(getDrizzleToken()).useValue(testDb)`.
-- Clean up between tests by deleting what each test created, or use a fresh database per file; avoid tests that depend on each other's rows.
+- Um arquivo temporário por arquivo de teste (acima), ou um schema por arquivo no PostgreSQL; o PGlite roda PostgreSQL in-process, sem server (`drizzle-orm/pglite`). Aplique as migrations reais, não `synchronize`, para que os testes também as verifiquem.
+- Sobrescreva o provider do database quando o module o cria a partir de uma configuração que você não consegue definir cedo: `.overrideProvider(getDrizzleToken()).useValue(testDb)`.
+- Limpe o estado entre testes apagando o que cada teste criou, ou use um database novo por arquivo; evite testes que dependam das linhas um dos outros.

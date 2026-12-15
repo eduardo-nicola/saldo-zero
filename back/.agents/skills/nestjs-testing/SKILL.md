@@ -1,41 +1,41 @@
 ---
 name: nestjs-testing
-description: Unit, service and end-to-end tests for a NestJS application with @nestjs/testing - Test.createTestingModule, mocking and overriding providers and global guards, Supertest against the real app, signing test users in, SSE, test databases, Vitest in ESM projects (Jest in CommonJS ones). Use when writing, running or fixing tests in a NestJS application.
+description: Testes unitários, de serviço e end-to-end para uma aplicação NestJS com @nestjs/testing - Test.createTestingModule, mock e override de providers e guards globais, Supertest contra o app real, login de usuários de teste, SSE, databases de teste, Vitest em projetos ESM (Jest em projetos CommonJS). Use ao escrever, rodar ou corrigir testes em uma aplicação NestJS.
 license: MIT
 ---
 
-# Testing a NestJS app
+# Testando uma aplicação NestJS
 
-Docs: https://docs.nestjs.com/fundamentals/testing.md. Recipes, each run with Vitest on the scaffold's config: [references/testing.md](references/testing.md).
+Docs: https://docs.nestjs.com/fundamentals/testing.md. Receitas, cada uma executada com Vitest na configuração do scaffold: [references/testing.md](references/testing.md).
 
-**Scope first.** When the task says how to test, do that. When it says nothing, cover the behaviour you changed with focused tests (a unit test for a policy or a service rule, one e2e test per new route and its main error) rather than broad e2e suites, and verify the rest by running the app.
+**Escopo primeiro.** Quando a tarefa disser como testar, faça exatamente isso. Quando não disser nada, cubra o comportamento que você alterou com testes focados (um teste unitário para uma policy ou uma regra de serviço, um teste e2e por rota nova e seu principal erro) em vez de suítes e2e amplas, e verifique o resto rodando o app.
 
-## Pick the level
+## Escolha o nível
 
-| What | How | Speed |
+| O quê | Como | Velocidade |
 | --- | --- | --- |
-| A policy, a pure function, a mapper | `new NotePolicy(fakeQuotas)`: no Nest at all | ms |
-| A service's rules | `Test.createTestingModule({ providers: [NotesService, { provide: NotesRepository, useValue: { findById: vi.fn() } }] })` | ms |
-| A service with the real policies | the above plus `imports: [AuthorizationModule.forRoot()]` and a stub `AuthenticationContext` | ms |
-| A route as clients see it | `imports: [AppModule]`, Supertest on `app.getHttpServer()`, a fresh database | 100s of ms |
+| Uma policy, uma função pura, um mapper | `new NotePolicy(fakeQuotas)`: sem Nest nenhum | ms |
+| As regras de um serviço | `Test.createTestingModule({ providers: [NotesService, { provide: NotesRepository, useValue: { findById: vi.fn() } }] })` | ms |
+| Um serviço com as policies reais | o acima mais `imports: [AuthorizationModule.forRoot()]` e um stub de `AuthenticationContext` | ms |
+| Uma rota como os clientes a veem | `imports: [AppModule]`, Supertest em `app.getHttpServer()`, um database novo | centenas de ms |
 
 ## Runner
 
-- Projects from `nest new` are ESM with **Vitest** (`globals: true`): `npm test` runs `src/**/*.spec.ts`, `npm run test:e2e` runs `test/**/*.e2e-spec.ts`. Mocks are `vi.fn()`/`vi.spyOn()`; relative imports end in `.js`. One file: `npx vitest run src/notes/notes.service.spec.ts`; one test: add `-t "name"`.
-- CommonJS projects use Jest (`jest.fn()`). Follow the project's `package.json`.
+- Projetos vindos do `nest new` são ESM com **Vitest** (`globals: true`): `npm test` roda `src/**/*.spec.ts`, `npm run test:e2e` roda `test/**/*.e2e-spec.ts`. Os mocks são `vi.fn()`/`vi.spyOn()`; imports relativos terminam em `.js`. Um arquivo: `npx vitest run src/notes/notes.service.spec.ts`; um teste: adicione `-t "name"`.
+- Projetos CommonJS usam Jest (`jest.fn()`). Siga o `package.json` do projeto.
 
-## Rules that save debugging time
+## Regras que economizam tempo de depuração
 
-- **The testing app doesn't run `main.ts`.** Pipes, filters, prefixes and versioning set there are missing in tests: put them in one `configureApp(app)` that `main.ts` and the tests both call, or register them as `APP_PIPE`/`APP_FILTER` providers.
-- **Module options are read when the module file is imported.** Set env variables (database path, secrets) in the Vitest config's `test.env`, or import `AppModule` dynamically after setting them.
-- **A global guard registered with `useClass` can't be replaced in tests.** Neither `.overrideGuard(ThrottlerGuard)` nor `.overrideProvider(ThrottlerGuard)` touches `{ provide: APP_GUARD, useClass: ThrottlerGuard }` (checked). Register it as `ThrottlerGuard` plus `{ provide: APP_GUARD, useExisting: ThrottlerGuard }`, then `.overrideProvider(ThrottlerGuard).useValue({ canActivate: () => true })` works. Or keep the guard and give tests a limit they won't reach.
-- **Sign users in cheaply.** Override `PasswordHasher` with `new PasswordHasher({ logN: 10 })` (the default costs ~0.3 s and 128 MiB per hash); mint a bearer token with `app.get(TokenService).issue(user.id)`; run service code as a user with `app.get(AuthenticationContext).run({ user }, fn)`. Keep one test that signs in through the real route.
-- **One database per test file.** Vitest runs files in parallel: a shared SQLite file or schema makes them interfere. Create a temporary file (or schema) per file, apply the migrations, delete it afterwards.
-- **No ports, no leftovers.** `await app.init()` and `request(app.getHttpServer())` need no port; `afterAll(() => app.close())` closes connections and timers. Leave no server or watcher running when you finish.
-- **Time-dependent code** (reminders, expiry, rate windows): inject a clock or the delay, rather than sleeping in tests.
-- **Test what the client sees** in e2e tests: status codes, bodies, headers. Assert the exact status the contract names (`expect(201)` on a create, `expect(200)` on a sign-in), which also catches `@Post()`'s default 201.
+- **O app de testes não executa `main.ts`.** Pipes, filters, prefixos e versioning definidos ali ficam de fora nos testes: coloque-os em um único `configureApp(app)` chamado tanto pelo `main.ts` quanto pelos testes, ou registre-os como providers `APP_PIPE`/`APP_FILTER`.
+- **As opções do module são lidas quando o arquivo do module é importado.** Defina as variáveis de ambiente (caminho do database, segredos) no `test.env` da configuração do Vitest, ou importe o `AppModule` dinamicamente depois de defini-las.
+- **Uma guard global registrada com `useClass` não pode ser substituída nos testes.** Nem `.overrideGuard(ThrottlerGuard)` nem `.overrideProvider(ThrottlerGuard)` alcançam `{ provide: APP_GUARD, useClass: ThrottlerGuard }` (verificado). Registre-a como `ThrottlerGuard` mais `{ provide: APP_GUARD, useExisting: ThrottlerGuard }`, e então `.overrideProvider(ThrottlerGuard).useValue({ canActivate: () => true })` funciona. Ou mantenha a guard e dê aos testes um limite que eles não vão atingir.
+- **Faça login de usuários de forma barata.** Sobrescreva o `PasswordHasher` com `new PasswordHasher({ logN: 10 })` (o padrão custa ~0,3 s e 128 MiB por hash); gere um token bearer com `app.get(TokenService).issue(user.id)`; rode código de serviço como um usuário com `app.get(AuthenticationContext).run({ user }, fn)`. Mantenha um teste que faz login pela rota real.
+- **Um database por arquivo de teste.** O Vitest roda arquivos em paralelo: um arquivo ou schema SQLite compartilhado faz com que interfiram entre si. Crie um arquivo temporário (ou schema) por arquivo, aplique as migrations e apague-o depois.
+- **Sem portas, sem sobras.** `await app.init()` e `request(app.getHttpServer())` não precisam de porta; `afterAll(() => app.close())` fecha conexões e timers. Não deixe nenhum server ou watcher rodando ao terminar.
+- **Código dependente de tempo** (lembretes, expiração, janelas de rate): injete um relógio ou o delay, em vez de dormir nos testes.
+- **Teste o que o cliente vê** nos testes e2e: status codes, bodies, headers. Afirme o status exato que o contrato especifica (`expect(201)` em um create, `expect(200)` em um login), o que também pega o 201 padrão do `@Post()`.
 
-## When tests fail to start
+## Quando os testes não iniciam
 
-- `Nest can't resolve dependencies of NotesService (?)` in a unit test: the testing module lacks a provider. Add a `useValue` stub for it, or `useMocker(() => ({}))` for everything missing.
-- The app works but the test module doesn't: something is registered in `main.ts` only (see above), or env variables are read before the test sets them.
+- `Nest can't resolve dependencies of NotesService (?)` em um teste unitário: falta um provider no testing module. Adicione um stub `useValue` para ele, ou `useMocker(() => ({}))` para tudo que estiver faltando.
+- O app funciona, mas o módulo de testes não: algo está registrado apenas no `main.ts` (veja acima), ou as variáveis de ambiente são lidas antes de os testes as definirem.
