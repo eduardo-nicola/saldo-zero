@@ -6,7 +6,7 @@ App de finanças pessoais em um monorepo de Bun workspaces: `back/` é a API Nes
 
 1. Leia o `AGENTS.md` do diretório que você vai editar (`back/AGENTS.md`, `front/AGENTS.md`). Ele está mais perto do código e vence este arquivo onde os dois falam do mesmo assunto.
 2. Algo sobre saldo, categoria, lançamento, estorno ou recorte de mês: leia `docs/regras-de-negocio.md` antes de implementar. Se você teve que deduzir uma regra lendo código, escreva-a no doc no mesmo commit. Regra que não está em `docs/` não existe.
-3. Algo sobre estrutura de pastas, modelo de dados, contrato entre apps ou banco: leia `docs/arquitetura.md`. Mudança difícil de reverter abre uma ADR em `docs/adr/`.
+3. Algo sobre testes: leia `docs/arquitetura/tests.md`. Algo sobre estrutura de pastas, modelo de dados, contrato entre apps ou banco: leia `docs/arquitetura/`. Mudança difícil de reverter abre uma ADR em `docs/adr/`.
 4. `docs/` diz o que o sistema faz. Os `AGENTS.md` dizem como se trabalha aqui. Se discordarem, `docs/` vence e o `AGENTS.md` está errado: corrija na mesma entrega.
 
 ## Comandos
@@ -26,7 +26,6 @@ Um passo não está pronto enquanto `bun run lint` e os testes do app que você 
 - O `package.json` da raiz declara os `workspaces` e os apelidos `b:*` / `f:*` dos scripts dos apps. Nenhuma dependência aqui: dependência entra no `package.json` do app que a usa.
 - Um app não importa código do outro. O workspace compartilha instalador e lockfile, não a fronteira entre eles.
 - Os dois apps são ESM: import relativo termina em `.js`, `__dirname` não existe (use `import.meta.dirname`).
-- Testes são Vitest, não Jest: `*.spec.ts` ao lado do código, mocks com `vi.fn()`.
 - Prettier: aspas simples e vírgula final. Lint é `oxlint`, e `typescript/no-floating-promises` é erro.
 - Commits seguem `tipo: descrição` em pt-br, como o histórico (`doc: pt-br skills`).
 - `.env` não se commita. Nunca grave chave de serviço em arquivo de código por conta própria.
