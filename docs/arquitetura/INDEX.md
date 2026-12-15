@@ -7,6 +7,10 @@ Este diretório contém documentação de arquitetura do sistema.
 - [Tests](./tests.md) — hierarquia de testes (E2E vs unitários)
 - [Nomenclatura](./nomenclatura.md) — nomes de arquivos, testes, ADRs
 
+### `back/`
+
+- [Env](./back/env.md) — variáveis de ambiente do backend, schema e defaults
+
 ## Por onde começar
 
 - **Regras compartilhadas** (válidas para `back/` e `front/`): neste diretório (`docs/arquitetura/`)
