@@ -1,0 +1,19 @@
+# dependências do workspace
+node_modules/
+
+# saída de build e cache
+dist/
+build/
+*.tsbuildinfo
+coverage/
+
+# ambiente
+.env
+.env.local
+.env.*.local
+
+# sistema e editor
+.DS_Store
+*.log
+.vscode/*
+!.vscode/settings.json

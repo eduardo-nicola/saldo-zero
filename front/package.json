@@ -1,0 +1,7 @@
+{
+  "name": "front",
+  "version": "0.0.1",
+  "private": true,
+  "description": "SPA do Saldo Zero. Stack: TODO (veja AGENTS.md e docs/arquitetura.md).",
+  "type": "module"
+}

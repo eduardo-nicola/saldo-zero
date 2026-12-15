@@ -1,0 +1,23 @@
+{
+  "name": "saldo-zero",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Monorepo do Saldo Zero: API NestJS em `back/`, SPA em `front/`.",
+  "type": "module",
+  "workspaces": [
+    "back",
+    "front"
+  ],
+  "scripts": {
+    "b:dev": "bun run --cwd back dev",
+    "b:build": "bun run --cwd back build",
+    "b:prod":"bun run --cwd back prod",
+    "b:format":"bun run --cwd back format",
+    "b:lint": "bun run --cwd back lint",
+    "b:test": "bun run --cwd back test",
+    "b:test:cov": "bun run --cwd back test:cov",
+    "b:test:e2e": "bun run --cwd back test:e2e",
+
+    "f:dev": "bun run --cwd front dev"
+  }
+}
