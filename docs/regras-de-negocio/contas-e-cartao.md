@@ -9,8 +9,8 @@ crédito e não é conta.
 - O número "quanto eu tenho" é a soma dos saldos de todas as contas.
 - Uma conta nunca tem dois lançamentos pelo mesmo dinheiro: o que sai de uma entra em outra, ou é
   despesa/receita.
-- `[a confirmar]`: quais tipos de conta o domínio reconhece no lançamento (banco, carteira,
-  caixa, corretora, pix, dinheiro físico).
+- Conta **não tem tipo** (rodada 5): conta é nome + saldo, e o comportamento é idêntico para todas.
+  "Reserva", "carteira", "pix" são nomes que o usuário dá, não classes do domínio.
 - Conta **pode** ficar negativa (rodada 3): o domínio não impede que saídas superem o que a conta
   tinha. "Quanto eu tenho" pode ser menor que a soma das contas positivas e pode ser negativo.
 

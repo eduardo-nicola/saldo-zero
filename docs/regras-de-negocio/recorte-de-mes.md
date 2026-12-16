@@ -47,4 +47,6 @@ tem dono") — que não são recortes de gasto.
 
 Editar um lançamento de dezembro em março muda dezembro. Uma despesa de janeiro rebatida em março é
 um lançamento de março: janeiro fica como está, sem regra especial para a rebatida. Não existe mês
-travado, fechado ou arquivado. Se algum dia existir fechamento, é regra nova e abre ADR.
+travado, fechado ou arquivado — **confirmado como permanente na rodada 5**: nenhuma soma de mês
+algum dia congela por decisão, só por ausência de movimento. Se alguém propuser fechamento, é regra
+nova e abre ADR.

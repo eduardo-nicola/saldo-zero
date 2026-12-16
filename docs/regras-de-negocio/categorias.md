@@ -30,13 +30,11 @@ dois níveis**.
 - Máximo de profundidade: 2.
 - Uma categoria por lançamento.
 - Pai e filho podem ter homônimos desde que em pais diferentes (`Mercado/Verduras`,
-  `Quitanda/Verduras`) `[a confirmar]`.
+  `Quitanda/Verduras`) — confirmado na rodada 5.
 
 ## `[a confirmar]`
 
-- Pai e filho podem ter homônimos desde que em pais diferentes (`Mercado/Verduras`,
-  `Quitanda/Verduras`) — só isso ficou aberto.
-
-Fechado na rodada 4: categoria com lançamentos **não se apaga, oculta**; lista única sem tipo;
-receita avulsa tem categoria; o app abre com lista padrão editável; pagamento de fatura não usa
-categoria — a linha na conta é identificada pelo nome do cartão pago.
+Nenhum. Rodada 5 confirmou o homônimo em pais diferentes. Fechado na rodada 4: categoria com
+lançamentos **não se apaga, oculta**; lista única sem tipo; receita avulsa tem categoria; o app abre
+com lista padrão editável; pagamento de fatura não usa categoria — a linha na conta é identificada
+pelo nome do cartão pago.

@@ -22,7 +22,8 @@ Este diretório contém a especificação das regras de negócio do Saldo Zero.
 ## Status de cada regra
 
 - Regra escrita sem marcador: confirmada pelo dono do produto nas rodadas de descoberta de
-  2026-12-15.
+  2026-12-15 (rodadas 1 a 3),
+  2026-12-16 (rodadas 4 e 5).
 - `[a confirmar]`: dedução da conversa, ainda sem decisão. Vale como regra até ser respondida.
   Ao responder, apague o marcador do arquivo e a linha de `pendencias.md` no mesmo commit.
 

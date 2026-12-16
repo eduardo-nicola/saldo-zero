@@ -4,9 +4,9 @@ Descoberta: rodada 1, 2026-12-15. Marcado `[a confirmar]` é o que foi deduzido 
 ainda não tem decisão do dono do produto.
 
 Não existe "o saldo" no singular. O app responde a seis perguntas diferentes, cada uma com um número
-próprio, e cada número muda por eventos próprios. Os nomes abaixo são proposta desta descoberta a
-partir da lista do dono do produto: troque qualquer nome que soar errado, a estrutura de números
-independentes é que não deve mudar `[a confirmar: nomes]`.
+próprio, e cada número muda por eventos próprios. Os seis nomes abaixo foram **confirmados pelo dono
+do produto na rodada 5** (2026-12-16): são vocabulário do domínio, não sugestão. O que não deve mudar
+é a estrutura de números independentes.
 
 | Pergunta do usuário              | Nome no domínio            | O que é                                                          |
 | -------------------------------- | -------------------------- | ---------------------------------------------------------------- |
@@ -49,6 +49,5 @@ do dinheiro. Ver `valor-comprometido.md`.
 
 ## Fora de decisão até aqui
 
-Data de pagamento atrasado, pagamento parcial, recorrência vencida e o fim do estorno foram
-decididos na rodada 4 (2026-12-16). O que ainda trava número: a data em que nasce uma compra no
-cartão e as regras de cartão, conta e devolução — em `pendencias.md`.
+Nenhum número está travado: a rodada 5 (2026-12-16) fechou as pendências que mudavam soma. O que
+sobrou em `pendencias.md` são detalhes de parcelamento e recorrência que não travam os seis números.

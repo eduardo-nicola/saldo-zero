@@ -30,7 +30,11 @@ despesa; ao pagar, vira despesa do mês da sua data e sai de valor comprometido.
 Uma linha, um valor, uma data, categoria opcional. Ex.: "farmácia, R$ 42,90, 03/12".
 
 Despesa paga no mesmo ato (dinheiro, pix, débito) nasce paga: o estado "não paga" só tem sentido
-quando a cobrança é posterior — cartão, parcelamento, boleto, assinatura, compromisso.
+quando a cobrança é posterior — cartão, parcelamento, boleto, assinatura, compromisso. Despesa de
+ontem lançada hoje nasce paga, com a data de ontem: vale o dia do fato (rodada 5).
+
+O valor pode ser **negativo** (rebatida dentro da mesma categoria — `metas-e-limites.md`). Zero não
+pode. A data é obrigatória em todo lançamento, com o hoje como padrão (rodada 5).
 
 ## Parcelamento
 
@@ -40,8 +44,8 @@ quando a cobrança é posterior — cartão, parcelamento, boleto, assinatura, c
   R$ 1.200 no mês em que a compra aconteceu.
 - Parcelas futuras não são despesas ainda: são compromissos, e compõem valor comprometido até o
   pagamento.
-- Sobra de divisão: R$ 100 em 3x dá 33,33 / 33,33 / 33,34. A última parcela absorve a sobra
-  `[a confirmar]`.
+- Sobra de divisão: R$ 100 em 3x dá 33,34 / 33,33 / 33,33 — a **primeira** parcela absorve a sobra
+  (confirmado na rodada 5).
 - `[a confirmar]`: parcelamento existe em cartão apenas, ou também em boleto e carnê.
 
 ## Recorrência (assinaturas e compromissos mensais)

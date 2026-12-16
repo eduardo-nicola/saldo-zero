@@ -7,35 +7,36 @@ mesmo commit.
 Nada aqui é decisão técnica: banco, API, tela, biblioteca, autenticação e formato de valor não são
 assunto deste diretório.
 
-## Conta e dinheiro
+## Só sobrou isso (parcelamento e recorrência)
 
-1. Quais tipos de conta o domínio reconhece (banco, carteira, dinheiro físico, reserva).
-2. Arredondamento: sobra de divisão de parcela, valor mínimo, mais de uma moeda.
-3. Data é obrigatória em todo lançamento? Lançamento sem data entra em qual mês.
-4. Registro retroativo: despesa de ontem lançada hoje nasce paga. Confirmar.
+1. Parcelamento existe só em cartão, ou também em boleto e carnê (boleto parcelado em 3 viria como
+   3 lançamentos por vencimento). (`tipos-de-lancamento.md`)
+2. Reajuste de assinatura (o plano subiu): é edição da recorrência — mudando as próximas ocorrências
+   — ou lançamento novo a partir do reajuste? (`tipos-de-lancamento.md`)
+3. Cancelar a recorrência: está escrito que mata as ocorrências futuras e deixa no histórico o que já
+   nasceu não pago. Confirmar. (`tipos-de-lancamento.md`)
 
-## Categoria
+Nada disso trava os seis números: descreve como a linha de recorrência se comporta, não o que soma.
+Exibir o comprometido como total único ou aberto por componente **não é regra de negócio** — decisão
+de tela, mora no `front/`.
 
-5. Pai e filho homônimos em pais diferentes está escrito como permitido, mas sem confirmação.
+## Fechadas na rodada 5 (2026-12-16)
 
-## Meta, limite e valor comprometido
-
-6. Estados da meta (no prazo, cumprida, atrasada?), o que acontece no fim do período sem cumprimento
-   e se o excedente carrega para o período seguinte. (`metas-e-limites.md`)
-7. Meta cumprida sai do valor comprometido ou fica até o fim do período. (`valor-comprometido.md`)
-8. Rebatida lançada como receita não devolve limite consumido. Para liberar limite é preciso lançar
-   despesa de valor negativo — despesa negativa existe no domínio? (`metas-e-limites.md`)
-9. Janela da fatura aberta no comprometido: só a fatura vencida, ou o ciclo em curso inteiro.
-   (`valor-comprometido.md`)
-10. Horizonte: quantos meses à frente a previsão comprometida vai.
-11. Comprometido componente por componente ou sempre um total único.
-
-## Estrutura do domínio
-
-12. Mês pode ser fechado/travado algum dia? Está escrito que não; se um dia puder, abre ADR.
-    (`recorte-de-mes.md`)
-13. O nome dos seis números precisa ser escolhido pelo dono do produto: hoje são proposta desta
-    descoberta. (`conceitos-centrais.md`)
+- Conta não tem tipo: nome + saldo, comportamento igual para todas; "reserva" é nome de conta.
+- Sobra de divisão de parcela vai na **primeira** parcela (33,34 / 33,33 / 33,33); uma moeda só.
+- Data é obrigatória em todo lançamento; padrão hoje.
+- Registro retroativo: despesa de ontem paga em dinheiro e lançada hoje nasce **paga**, data de
+  ontem.
+- Pai e filho homônimos em pais diferentes: permitido.
+- Meta: só cumprida/não cumprida, sem estado de atraso; fim do período congela o número; excedente
+  não carrega; meta cumprida sai do valor comprometido.
+- Lançamento de valor negativo existe (rebatida que libera limite); valor zero continua recusado.
+- Fatura aberta conta no comprometido só após o vencimento da fatura; antes, a compra ocupa o
+  componente "compra em ciclo" com o mesmo valor — o total não muda no vencimento.
+- Comprometido sem janela de horizonte: vai até o último compromisso que existir.
+- Nenhum mês é fechado/travado, nunca; fechar um dia abre ADR.
+- Os nomes dos seis números estão confirmados pelo dono: Saldo em contas, Gasto do mês, Receita do
+  mês, Dívida, Valor comprometido, Limite e meta.
 
 ## Fechadas na rodada 4 (2026-12-16)
 

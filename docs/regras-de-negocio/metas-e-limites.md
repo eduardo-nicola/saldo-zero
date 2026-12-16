@@ -4,7 +4,8 @@ Descoberta: rodada 2, 2026-12-15. Confirmado: **nada é bloqueado.** Ultrapassar
 a mostrar, não uma barreira a registrar.
 
 Rodada 4 (2026-12-16) deu a meta e ao limite a mesma forma: ambos se prendem a uma categoria, têm
-período escolhido pelo usuário e podem existir em vários sobre a mesma categoria.
+período escolhido pelo usuário e podem existir em vários sobre a mesma categoria. Rodada 5 fechou
+os estados da meta e o valor negativo.
 
 ## Regras
 
@@ -21,10 +22,16 @@ período escolhido pelo usuário e podem existir em vários sobre a mesma catego
    dinheiro e não toca saldo: o que faz a meta andar é lançamento normal já classificado na
    categoria. Ex.: meta "R$ 500 em `Poupança` somando receitas" cumpre quando as receitas pagas de
    `Poupança` no período chegam a 500.
-5. Estourar limite de uma categoria não altera saldo de conta, não gera despesa e não cria
+5. Meta tem **um estado só: cumprida ou não** (rodada 5). Não existe "atrasada", contagem de dias
+   nem alerta de prazo — o domínio recusou atraso para lançamentos e recusa para metas. No fim do
+   período a régua **congela** atingido e alvo como histórico; o período novo começa do zero.
+   Excedente (passou do alvo) **não carrega** para o período seguinte.
+6. Meta cumprida **sai** do valor comprometido: o destino decidido se realizou nos próprios
+   lançamentos, somar o alvo de novo contaria duas vezes (rodada 5).
+7. Estourar limite de uma categoria não altera saldo de conta, não gera despesa e não cria
    lançamento. Limite é régua sobre lançamentos que já existem.
-6. Excedente **não** carrega automaticamente para o período seguinte. Ele é do período em que
-   aconteceu. Carregamento, se um dia existir, é regra nova e abre pendência.
+8. Excedente de limite **não** carrega automaticamente para o período seguinte. Ele é do período em
+   que aconteceu.
 
 ## Contas do limite
 
@@ -33,16 +40,16 @@ período escolhido pelo usuário e podem existir em vários sobre a mesma catego
 - Disponível = limite − consumido. Disponível negativo é o excedente, e negativo é permitido em
   qualquer número do domínio (rodada 3).
 - Percentual é apresentação, não regra: o domínio guarda dois valores, limite e consumido.
-- Rebatida lançada como receita **não** devolve limite consumido de despesa: limite soma só a
-  categoria no sentido que a régua mede. Liberar limite exige despesa negativa — `[a confirmar]` se
-  despesa de valor negativo existe, em `pendencias.md`.
+
+## Valor negativo
+
+- **Lançamento de valor negativo existe** (rodada 5): despesa de −R$ 200 na mesma categoria abate o
+  limite consumido e o gasto do mês em que cai. É o caminho para rebater mantendo o efeito dentro
+  da régua de despesa. Receita negativa é simétrica. Valor **zero** continua recusado
+  (`tipos-de-lancamento.md`).
+- Rebatida lançada como receita do lado contrário continua válida, mas não devolve limite consumido
+  de despesa — limite soma só o sentido que a régua mede.
 
 ## `[a confirmar]`
 
-- Estados da meta (no prazo, cumprida, atrasada?) e o que a meta faz no fim do período sem cumprir.
-- Meta cumprida sai do valor comprometido ou fica até o fim do período (`valor-comprometido.md`).
-- Excedente da meta (passou do alvo): carrega para o período seguinte ou morre no período.
-
-Fechado na rodada 4: limite e meta por categoria (pai ou filho), período livre (semana, mês, ano),
-mais de um por categoria no mesmo período, meta soma despesas **ou** receitas da categoria — o
-sentido é escolhido na criação —, e meta não é lançamento.
+Nenhum.

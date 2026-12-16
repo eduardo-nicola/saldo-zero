@@ -1,7 +1,7 @@
 # Valor Comprometido
 
 Descoberta: rodada 2, 2026-12-15. Confirmado: entra **parcelas a vencer**, **recorrências
-futuras**, **fatura aberta** e **metas do mês**.
+futuras**, **fatura aberta** e **metas do período**.
 
 ## Definição
 
@@ -9,24 +9,29 @@ Valor comprometido é **o dinheiro que já tem destino decidido**, não o que va
 isso dívida real e decisão de guardar convivem no mesmo número, e o número nunca deve ser lido como
 "quanto vou pagar".
 
-Forma de cálculo confirmada pelas respostas: é a soma dos lançamentos **não pagos** com data em
-aberto, mais os alvos das metas do período. Não é um quinto tipo de lançamento. Meta não é
+Forma de cálculo confirmada pelas respostas: é a soma dos lançamentos **não pagos**, mais os alvos
+das metas ainda não cumpridas do período. Não é um quinto tipo de lançamento. Meta não é
 lançamento e não tem aporte: é régua sobre a categoria — `metas-e-limites.md` (rodada 4).
 
 ## Componentes
 
-| Componente            | O que é                                                       | Quando sai da conta         |
-| --------------------- | ------------------------------------------------------------- | --------------------------- |
-| Parcelas vincendas    | parcelas com data no futuro                                    | quando a parcela é paga     |
-| Recorrências futuras  | assinaturas e compromissos ainda não vencidos                  | quando a ocorrência é paga  |
-| Fatura aberta         | despesa do cartão cuja data chegou e não foi paga              | quando o pagamento cai      |
-| Metas do período        | valor-alvo das metas ainda não cumpridas no período            | quando a meta é cumprida `[a confirmar]` |
+| Componente           | O que é                                                            | Quando sai da conta                        |
+| -------------------- | ------------------------------------------------------------------- | ------------------------------------------ |
+| Parcelas vincendas   | parcelas com data no futuro                                          | quando a parcela é paga                    |
+| Recorrências futuras | assinaturas e compromissos ainda não vencidos                        | quando a ocorrência é paga                 |
+| Compra em ciclo      | compra de cartão não paga **antes** do vencimento da fatura          | quando a fatura vence (vira fatura aberta) |
+| Fatura aberta        | despesa do cartão cuja data de pagamento **chegou** e não foi paga  | quando o pagamento cai                      |
+| Metas do período     | valor-alvo das metas ainda não cumpridas                             | quando a meta é cumprida (rodada 5)        |
+
+Recorrência vencida e não paga fica no componente dela (não paga, na data), para sempre até o
+usuário resolver (rodada 4).
 
 ## Regra do não duplo
 
-O mesmo dinheiro entra uma vez só, porque cada lançamento não pago ocupa exatamente um componente: a
-data dele está no futuro (parcela vincenda, recorrência futura) ou chegou e não foi paga (fatura
-aberta). Um lançamento nunca é os dois.
+O mesmo dinheiro entra uma vez só, porque cada lançamento não pago ocupa exatamente um componente:
+a data dele está no futuro, ou é compra de cartão em ciclo ainda não vencido, ou chegou e não foi
+paga. Um lançamento nunca é dois componentes. A virada de "compra em ciclo" para "fatura aberta"
+troca o rótulo, não o valor: o total não muda no dia do vencimento.
 
 Exemplo: geladeira R$ 1.200 em 12x, primeira parcela com data 10/01.
 
@@ -39,14 +44,14 @@ Exemplo: geladeira R$ 1.200 em 12x, primeira parcela com data 10/01.
 A geladeira nunca aparece como R$ 1.200 em um mês de gasto, e nunca some duas vezes em
 comprometido.
 
+## Horizonte
+
+**Sem janela** (rodada 5): a previsão comprometida vai até a última parcela, recorrência ou meta
+que existir. Não há corte fixo de meses; o período de referência é o do próprio compromisso.
+
 ## `[a confirmar]`
 
-- Janela da fatura aberta: começa quando a fatura fecha, quando a data de pagamento chega, ou
-  enquanto houver despesa do cartão não paga (incluindo o ciclo ainda em curso)?
-- Comprometido dos "meses seguintes": quantos meses à frente (3, 12, até a última parcela existir).
-- Se o número é sempre total ou se o usuário pode ver componente por componente.
-- Meta entra no comprometido do mês e sai quando cumprida, ou fica até o fim do período.
-
-Fechado na rodada 4: fatura vencida não quitada **continua fatura aberta** — só vira parcelas com
-data futura quando o usuário negociar parcelamento ou rotativo. Assinatura vencida e não paga fica
-em dívida e em comprometido, parada, até o usuário resolver.
+Nenhum. Fechado na rodada 5 (2026-12-16): janela da fatura aberta (só após o vencimento da fatura;
+antes, a compra é "compra em ciclo"), horizonte sem janela, e meta cumprida sai do comprometido.
+Se o número é mostrado como total único ou aberto por componente **não é regra de negócio** —
+decisão de tela, mora no `front/`.
