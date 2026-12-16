@@ -5,7 +5,9 @@ App de finanças pessoais em um monorepo de Bun workspaces: `back/` é a API Nes
 ## Antes de escrever código
 
 1. Leia o `AGENTS.md` do diretório que você vai editar (`back/AGENTS.md`, `front/AGENTS.md`). Ele está mais perto do código e vence este arquivo onde os dois falam do mesmo assunto.
-2. Algo sobre saldo, categoria, lançamento, estorno ou recorte de mês: leia `docs/regras-de-negocio.md` antes de implementar. Se você teve que deduzir uma regra lendo código, escreva-a no doc no mesmo commit. Regra que não está em `docs/` não existe.
+2. Algo sobre saldo, categoria, lançamento, reversão ou recorte de mês: leia `docs/regras-de-negocio/`
+   antes de implementar. Se você teve que deduzir uma regra lendo código, escreva-a no doc no mesmo
+   commit. Regra que não está em `docs/` não existe.
 3. Algo sobre testes: leia `docs/arquitetura/tests.md`. Algo sobre estrutura de pastas, modelo de dados, contrato entre apps ou banco: leia `docs/arquitetura/`. Mudança difícil de reverter abre uma ADR em `docs/adr/`.
 4. `docs/` diz o que o sistema faz. Os `AGENTS.md` dizem como se trabalha aqui. Se discordarem, `docs/` vence e o `AGENTS.md` está errado: corrija na mesma entrega.
 
