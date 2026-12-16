@@ -17,10 +17,10 @@ TODO: framework, bundler, gerenciador de estado, UI. Decisão de peso vai para `
 
 - O front não calcula regra de negócio. Saldo, recorte de mês e agregação vêm da API; a UI só apresenta.
 - Dinheiro chega do back como inteiro em centavos: formatar para exibir é a única conta que este app faz.
-- Tipos do backend não se duplicam à mão se houver contrato gerado (ver `../docs/arquitetura.md`).
+- Tipos do backend não se duplicam à mão se houver contrato gerado (ver `../docs/arquitetura/`).
 - Mude `/src/**` e rode `lint` + testes antes de dizer que está pronto.
 
 ## Leia antes de mexer
 
-- Estado compartilhado, camada de API, roteamento: `../docs/arquitetura.md`.
-- Qualquer número que apareça na tela: `../docs/regras-de-negocio.md`.
+- Estado compartilhado, camada de API, roteamento: `../docs/arquitetura/`.
+- Qualquer número que apareça na tela: `../docs/regras-de-negocio/`.
