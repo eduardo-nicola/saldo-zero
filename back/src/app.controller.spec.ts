@@ -9,7 +9,7 @@ describe('AppController', () => {
   });
 
   describe('GET /', () => {
-    it('should return "ok"', () => {
+    it('deve retornar "ok"', () => {
       expect(controller.healthCheck()).toBe('ok');
     });
   });
