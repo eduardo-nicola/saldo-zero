@@ -32,14 +32,18 @@ Um passo não está pronto enquanto `bun run lint` e os testes do app que você 
 - Commits seguem `tipo: descrição` em pt-br, como o histórico (`doc: pt-br skills`).
 - `.env` não se commita. Nunca grave chave de serviço em arquivo de código por conta própria.
 - `back/.agents/skills/` é gerenciada por `npx @nestjs/skills`: não edite à mão, ela é sobrescrita no update.
+- O kanban do projeto é o GitHub Projects deste repositório e a tarefa é uma issue: não existe lista
+  paralela nem planilha. Ao criar, puxar, fechar ou priorizar tarefa, leia
+  `docs/gestao-do-projeto/kanban-github.md`.
 
 ## Indeciso ainda
 
-Estas perguntas travam trabalho e ninguém respondeu. Não invente resposta: pergunte.
+Estas perguntas travam trabalho e ninguém respondeu. Não invente resposta: pergunte. Cada uma é uma
+issue no kanban, e a resposta fecha a issue no mesmo commit do ADR.
 
-- Banco e ORM (nada instalado em `back/`).
-- Contrato back ↔ front: OpenAPI gerado com `@nestjs/swagger`, ou tipos escritos à mão?
-- Idioma dos identificadores: inglês no código e português no domínio?
+- Banco e ORM (nada instalado em `back/`) — issue #2.
+- Contrato back ↔ front: OpenAPI gerado com `@nestjs/swagger`, ou tipos escritos à mão? — issue #3.
+- Idioma dos identificadores: inglês no código e português no domínio? — issue #6.
 
 ## Como manter os AGENTS.md deste repo
 

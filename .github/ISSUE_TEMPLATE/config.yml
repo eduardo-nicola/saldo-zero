@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Kanban do projeto
+    url: https://github.com/users/eduardo-nicola/projects
+    about: Ordem e estágio do trabalho estão no GitHub Projects — docs/gestao-do-projeto/kanban-github.md
