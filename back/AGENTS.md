@@ -17,7 +17,7 @@ Aplicação NestJS 12, ESM, Bun, Vitest. Vale junto com `../AGENTS.md`.
   regra de negócio fica no service; persistência fica atrás de um provider que o service injeta.
 - `AppController`/`AppService` são do bootstrap do Nest: apague quando o primeiro contexto real existir, não os use para código de domínio.
 - Toda dependência que um módulo usa vem do seu `imports`/`providers`. Nada de singleton importado de fora do grafo do Nest.
-- Import entre pastas de `back/src` usa os aliases do `tsconfig.json` (`@/`, `@config/`, `@env/`), não `../../`. Sem `baseUrl` no `tsconfig.json`: o TS 6 o deprecia. Regra completa em `../docs/arquitetura/nomenclatura.md`.
+- Import entre pastas de `back/src` usa os aliases do `tsconfig.json` (`@/`, `@config/`, `@env/`, `@url/`), não `../../`. Sem `baseUrl` no `tsconfig.json`: o TS 6 o deprecia. Regra completa em `../docs/arquitetura/nomenclatura.md`.
 
 ## Regras duras
 
@@ -32,6 +32,7 @@ Aplicação NestJS 12, ESM, Bun, Vitest. Vale junto com `../AGENTS.md`.
 - Não rode `nest g resource` sem revisar o output: ele cria DTO e entidade no formato antigo do scaffold.
 - Não edite nada em `.agents/skills/` nem em `back/package.json` gerado por ferramenta sem dizer o que mudou.
 - Variável de ambiente nova entra no schema de `src/config/env/env.ts`, na tabela de `../docs/arquitetura/back/env.md` e em `.env.exemple`, no mesmo commit. `process.env` é lido só nesses dois arquivos: service injeta `EnvService` (`src/config/env/env.service.ts`), nunca `ConfigService`.
+- URL não é variável de ambiente: entra em `src/config/url/url.ts` com um valor por `APP_MODE` e chega por `UrlService` (`get`/`getOrThrow`). Regra e tabela em `../docs/arquitetura/back/urls.md`.
 - Opção de módulo que vem do ambiente usa `forRootAsync({ inject: [EnvService] })`. Lida no `forRoot({...})` do próprio arquivo, `process.env` é `undefined`: a opção é avaliada no import, antes do `.env` carregar.
 - `@nestjs/observe` já instrumenta o app. `OBSERVE_APP_KEY` ausente no `.env` = nenhuma telemetria enviada. Quando fechar uma tarefa e o app não estiver vinculado, avise o usuário (uma vez por conversa) para rodar `npx @nestjs/observe link`; se pedirem para você rodar, use `--no-browser` em background e repasse URL e código. Nunca grave as chaves por conta própria.
 
@@ -44,4 +45,6 @@ Aplicação NestJS 12, ESM, Bun, Vitest. Vale junto com `../AGENTS.md`.
 
 - Regra de domínio, saldo, data, valor monetário: `../docs/regras-de-negocio/`.
 - Camada, pasta, banco, contrato com o front, migração: `../docs/arquitetura/`.
+- Login, sessão, guard de rota, origem confiável, rate limit: `../docs/arquitetura/autenticacao.md`
+  (`docs/adr/003-autenticacao.md`). Não há senha nem token neste app: não escreva código que assuma um.
 - Decisão difícil de reverter: abra `../docs/adr/NNNN-<assunto>.md`.

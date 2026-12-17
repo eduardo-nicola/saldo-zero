@@ -23,3 +23,7 @@ A responsabilidade de teste depende 100% da forma como o código é construído.
 - Email incorreto (vazios, formatos inválidos, domínios bloqueados)
 - Nome incorreto (vazio, tamanho mínimo/máximo, caracteres especiais)
 - Senha incorreta (vazia, tamanho mínimo, ausência de números/letras)
+
+*O exemplo pressupõe cadastro por senha. O Saldo Zero não tem senha — a identidade vem do Google,
+decidido em [`docs/adr/003-autenticacao.md`](../adr/003-autenticacao.md). O que se copia é a hierarquia
+(e2e: um sucesso e uma falha; unit: todo caso de borda), não a suíte de senha, que não tem onde cair.*

@@ -23,4 +23,6 @@ TODO: framework, bundler, gerenciador de estado, UI. Decisão de peso vai para `
 ## Leia antes de mexer
 
 - Estado compartilhado, camada de API, roteamento: `../docs/arquitetura/`.
+- Login, sessão, "estou logado?", para onde vai o 401: `../docs/arquitetura/autenticacao.md`. Não há
+  token nem credencial a guardar: `GET /me` é o único estado de login.
 - Qualquer número que apareça na tela: `../docs/regras-de-negocio/`.

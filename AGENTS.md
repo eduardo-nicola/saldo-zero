@@ -40,7 +40,8 @@ Um passo não está pronto enquanto `bun run lint` e os testes do app que você 
 ## Indeciso ainda
 
 Lista vazia desde 2026-12-17: #2 (banco e ORM), #3 (contrato) e #6 (idioma dos identificadores)
-foram respondidas e cada resposta virou regra em `docs/`.
+foram respondidas e cada resposta virou regra em `docs/`. #4 (autenticação) foi respondida na própria
+issue, sem nunca ter entrado nesta lista: identidade do Google, sessão em cookie httpOnly, ADR 003.
 
 O mecanismo continua: pergunta que trava trabalho vira issue no kanban antes de virar código. Não
 invente resposta: pergunte. A resposta fecha a issue no mesmo commit do ADR ou da regra.
