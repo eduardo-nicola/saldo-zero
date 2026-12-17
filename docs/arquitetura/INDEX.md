@@ -6,7 +6,8 @@ Este diretório contém documentação de arquitetura do sistema.
 
 - [Tests](./tests.md) — hierarquia de testes (E2E vs unitários)
 - [Nomenclatura](./nomenclatura.md) — nomes de arquivos, testes, ADRs
-- Decisões registradas: `docs/adr/` — [001 escolha de banco e ORM](../adr/001-escolha-de-banco-e-orm.md)
+- Decisões registradas: `docs/adr/` — [001 escolha de banco e ORM](../adr/001-escolha-de-banco-e-orm.md),
+  [002 contrato back ↔ front](../adr/002-contrato-back-front.md)
 
 ### `back/`
 
