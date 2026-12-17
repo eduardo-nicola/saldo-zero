@@ -12,10 +12,11 @@
     "deploy": "nest deploy",
     "dev": "nest start --watch --debug",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
-    "lint": "oxlint --type-aware src/ test/",
+    "lint": "oxlint --type-aware src/ test/ scripts/",
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "contract": "bun run scripts/export-contract.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
