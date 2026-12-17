@@ -10,7 +10,11 @@ Aplicação NestJS 12, ESM, Bun, Vitest. Vale junto com `../AGENTS.md`.
 ## Estrutura
 
 - `src/main.ts` cria o app e escuta em `APP_PORT` (3000), lido pelo `EnvService`. `src/app.module.ts` é o módulo raiz e importa os demais.
-- Um diretório por contexto do domínio, do lado de `docs/regras-de-negocio/`: `src/<contexto>/<contexto>.module.ts`, `.controller.ts`, `.service.ts`, e os arquivos que o contexto precisar. Controller faz HTTP e nada mais; regra de negócio fica no service; persistência fica atrás de um provider que o service injeta.
+- Um diretório por contexto do domínio, do lado de `docs/regras-de-negocio/`, em
+  `src/modules/<contexto>/` com o nome inglês do glossário de `../docs/arquitetura/nomenclatura.md`:
+  `src/modules/transaction/transaction.module.ts`, `transaction.controller.ts`,
+  `transaction.service.ts`, e os arquivos que o contexto precisar. Controller faz HTTP e nada mais;
+  regra de negócio fica no service; persistência fica atrás de um provider que o service injeta.
 - `AppController`/`AppService` são do bootstrap do Nest: apague quando o primeiro contexto real existir, não os use para código de domínio.
 - Toda dependência que um módulo usa vem do seu `imports`/`providers`. Nada de singleton importado de fora do grafo do Nest.
 - Import entre pastas de `back/src` usa os aliases do `tsconfig.json` (`@/`, `@config/`, `@env/`), não `../../`. Sem `baseUrl` no `tsconfig.json`: o TS 6 o deprecia. Regra completa em `../docs/arquitetura/nomenclatura.md`.
