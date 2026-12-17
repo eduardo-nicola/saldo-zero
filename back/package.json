@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:cov": "vitest run --coverage",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
-    "contract": "bun run scripts/export-contract.ts"
+    "contract": "bun run scripts/export-contract.ts",
+    "migrate": "bun run scripts/migrate.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

@@ -53,3 +53,12 @@ export const EnvSchema = z.object({
 });
 
 export type Env = z.infer<typeof EnvSchema>;
+
+/**
+ * Lê o ambiente fora do grafo do Nest: o `DataSource` da CLI de migração
+ * (`src/database/data-source.ts`) não tem DI. O parse é o mesmo schema que o
+ * `ConfigModule` valida no boot — aqui, não no arquivo de fora.
+ */
+export function parseEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  return EnvSchema.parse(source);
+}

@@ -19,7 +19,8 @@
       "@/*": ["./src/*"],
       "@config/*": ["./src/config/*"],
       "@env/*": ["./src/config/env/*"],
-      "@url/*": ["./src/config/url/*"]
+      "@url/*": ["./src/config/url/*"],
+      "@db/*": ["./src/database/*"]
     },
     "incremental": true,
     "skipLibCheck": true,
