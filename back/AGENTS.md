@@ -13,6 +13,7 @@ Aplicação NestJS 12, ESM, Bun, Vitest. Vale junto com `../AGENTS.md`.
 - Um diretório por contexto do domínio, do lado de `docs/regras-de-negocio/`: `src/<contexto>/<contexto>.module.ts`, `.controller.ts`, `.service.ts`, e os arquivos que o contexto precisar. Controller faz HTTP e nada mais; regra de negócio fica no service; persistência fica atrás de um provider que o service injeta.
 - `AppController`/`AppService` são do bootstrap do Nest: apague quando o primeiro contexto real existir, não os use para código de domínio.
 - Toda dependência que um módulo usa vem do seu `imports`/`providers`. Nada de singleton importado de fora do grafo do Nest.
+- Import entre pastas de `back/src` usa os aliases do `tsconfig.json` (`@/`, `@config/`, `@env/`), não `../../`. Sem `baseUrl` no `tsconfig.json`: o TS 6 o deprecia. Regra completa em `../docs/arquitetura/nomenclatura.md`.
 
 ## Regras duras
 
@@ -22,7 +23,7 @@ Aplicação NestJS 12, ESM, Bun, Vitest. Vale junto com `../AGENTS.md`.
 - `npx @nestjs/skills add --agent agents` instala e atualiza essas skills. Rode quando o projeto pedir um tema que nenhuma skill cobre.
 - Não rode `nest g resource` sem revisar o output: ele cria DTO e entidade no formato antigo do scaffold.
 - Não edite nada em `.agents/skills/` nem em `back/package.json` gerado por ferramenta sem dizer o que mudou.
-- Variável de ambiente nova entra no schema de `src/config/env.ts`, na tabela de `../docs/arquitetura/back/env.md` e em `.env.exemple`, no mesmo commit. `process.env` é lido só nesses dois arquivos: service injeta `EnvService` (`src/config/env.service.ts`), nunca `ConfigService`.
+- Variável de ambiente nova entra no schema de `src/config/env/env.ts`, na tabela de `../docs/arquitetura/back/env.md` e em `.env.exemple`, no mesmo commit. `process.env` é lido só nesses dois arquivos: service injeta `EnvService` (`src/config/env/env.service.ts`), nunca `ConfigService`.
 - Opção de módulo que vem do ambiente usa `forRootAsync({ inject: [EnvService] })`. Lida no `forRoot({...})` do próprio arquivo, `process.env` é `undefined`: a opção é avaliada no import, antes do `.env` carregar.
 - `@nestjs/observe` já instrumenta o app. `OBSERVE_APP_KEY` ausente no `.env` = nenhuma telemetria enviada. Quando fechar uma tarefa e o app não estiver vinculado, avise o usuário (uma vez por conversa) para rodar `npx @nestjs/observe link`; se pedirem para você rodar, use `--no-browser` em background e repasse URL e código. Nunca grave as chaves por conta própria.
 

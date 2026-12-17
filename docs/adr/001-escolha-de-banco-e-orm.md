@@ -35,11 +35,16 @@ adicionar biblioteca, procurar o pacote de primeira classe do Nest para o caso.
 ## Decisão
 
 **Postgres + TypeORM.** O desempate foi o pacote de primeira classe do Nest: `@nestjs/typeorm` já é
-integrado ao grafo de dependência (`forRootAsync` com `ConfigService`, `DataSource` injetável,
+integrado ao grafo de dependência (`forRootAsync` com o `EnvService`, `DataSource` injetável,
 conexão fechada no shutdown), sem depender de uma versão `rc` do ORM. O custo de trocar de autor do
 TypeORM é aceitável porque as entities ficam finas e as queries ficam atrás de um provider de
 persistência por contexto, como `back/AGENTS.md` já exige — trocar de ORM depois reescreve esse
 provider, não o service onde a regra de negócio mora.
+
+**A conexão entra campo a campo** (`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`), e
+não por uma `DATABASE_URL`: uma URL só diz que a conexão está errada, os cinco campos dizem qual.
+Os três sem default (`DB_USERNAME`, `DB_PASSWORD`, `DB_NAME`) também evitam o `PGUSER`/`PGPASSWORD`
+que o libpq lê do processo — regra e motivos em `docs/arquitetura/back/env.md`.
 
 Rejeitados: **Drizzle** (a mesma integração existe, mas sobre `drizzle-orm@rc`; fica como primeira
 alternativa se o `rc` virar gargalo), **Prisma** (o schema e o cliente são os laços mais caros de
@@ -82,21 +87,26 @@ O que passa a valer em código, a partir daqui:
 
 ## Evidência medida
 
-Executado em 2026-12-17 com Postgres 16.16 em container descartável, `APP_MODE=prod` e o
+Executado em 2026-12-17 com Postgres 16.16 em container descartável (nada commitado para isso) e o
 `AppModule` real:
 
-- `TypeOrmModule.forRootAsync` recebeu a URL do `ConfigService`, o `DataSource` inicializou e
-  `select version()` respondeu; `app.close()` o destruiu (`isInitialized: false` depois).
+- `TypeOrmModule.forRootAsync` recebeu os cinco campos do `EnvService`, o `DataSource` inicializou,
+  `select current_database(), version()` respondeu `saldozero` / `PostgreSQL 16.16`, e `app.close()`
+  destruiu a conexão (`isInitialized: false` depois).
+- Banco fora do ar derruba a subida na hora: `ECONNREFUSED` com `retryAttempts: 1`, verificado em
+  `bun run dev` e em `node dist/main` apontando para uma porta vazia.
+- Os aliases do `tsconfig.json` (`@/`, `@config/`, `@env/`) sobrevivem ao build: `nest build`
+  reescreve os caminhos no `dist/` e o `node dist/main` resolve sem loader — verificado rodando.
 - `bigint` lido de volta: `"1000001"` (`string`). `numeric(18,2)`: `"10000.01"` (`string`).
   `SUM(centavos)`: `"1000001"` (`string`). É a regra 4 acima, não uma suposição.
-- `bun run b:lint` e `bun run b:test` passando com o `DataSource` substituído no teste de wiring de
-  config, para a suíte unitária não depender de Postgres no ar.
+- `bun run b:lint`, `bun run b:test` (28), `bun run b:test:e2e` e `bun run b:build` passando, com o
+  `DataSource` substituído no teste de wiring para a suíte não depender de Postgres no ar.
 
 ## O que este ADR não decide
 
 - **Tabelas, colunas e o esqueleto das migrações**: issue #7, que este ADR destrava. A pasta de
   migrations e o arquivo de `DataSource` para a CLI (que não tem DI do Nest) nascem lá.
-- **Como o Postgres sobe localmente e qual a URL de desenvolvimento**: issue #8.
-- **Suíte de integração batendo no banco** (o `.int-spec.ts` que hoje nenhum script do Vitest
-  apanha): issue #9.
+- **Como o Postgres sobe localmente e com que valores de desenvolvimento**: issue #8.
+- **Suíte de integração batendo no banco de verdade** (o `.int-spec.ts` já é apanhado por
+  `bun run test:e2e`; falta o banco de teste): issue #9.
 - **Idioma dos nomes de coluna e propriedade de entity**: issue #6.

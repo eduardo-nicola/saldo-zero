@@ -23,6 +23,18 @@
 - `front/src/components/transaction-card.tsx`
 - `back/src/modules/categoria/categoria.controller.ts`
 
+## Imports (`back/`)
+
+- **Aliases** declarados em `back/tsconfig.json`: `@/*` → `./src/*`, `@config/*` →
+  `./src/config/*`, `@env/*` → `./src/config/env/*`. Import relativo dentro de `src/` continua
+  terminando em `.js` (ESM).
+- **Sem `baseUrl`**: o TS 6 o deprecia (`TS5101`) e o lint tipo-aware do projeto recusa caminho
+  não-relativo em `paths`. Escreva `"./src/*"`, não `"src/*"`.
+- **Onde resolve**: o Bun lê `paths` do `tsconfig.json` e resolve os aliases em `src/` (`bun run
+  src/main.ts` funciona); o `nest build` os reescreve como caminho relativo no `dist/`, então
+  `node dist/main` também resolve sem loader. O que não resolve é `node` sozinho apontando para um
+  `.ts` em `src/`: rode os scripts do app (`dev`, `build` + `prod`, `test`, `test:e2e`).
+
 ## Arquivos de teste
 
 - **Idioma das descrições**: português brasileiro
