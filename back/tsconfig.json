@@ -15,11 +15,10 @@
     "sourceMap": true,
     "outDir": "./dist",
     "rootDir": ".",
-    "baseUrl":".",
-    "paths":{
-      "@/*": ["src/*"],
-      "@config/*": ["src/config/*"],
-      "@env/*": ["src/config/env/*"]
+    "paths": {
+      "@/*": ["./src/*"],
+      "@config/*": ["./src/config/*"],
+      "@env/*": ["./src/config/env/*"]
     },
     "incremental": true,
     "skipLibCheck": true,
