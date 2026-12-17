@@ -142,17 +142,25 @@ Executado em 2026-12-17, em `back/`, com Bun 1.4.5, Nest 12, `@nestjs/platform-n
 - Corpo aceito com chave desconhecida: `z.object()` descarta o que não está no schema, então o
   contrato **não** promete recusar campo que ele não declara. Se um endpoint tiver de recusar, é
   `z.strictObject()` declarado de propósito.
-- `@nestjs/swagger` 12.1.3 está em `back/package.json` desde já (`@microsoft/tsdoc`,
-  `@nestjs/mapped-types`, `swagger-ui-dist`, `es-toolkit` e `js-yaml` vêm com ele). `class-validator`
-  e `class-transformer` são peers opcionais e **não** foram instalados. O bootstrap do documento e o
-  arquivo do contrato não foram commitados: é o passo seguinte desta issue.
+- `@nestjs/swagger` 12.1.3 está em `back/package.json` (`@microsoft/tsdoc`, `@nestjs/mapped-types`,
+  `swagger-ui-dist`, `es-toolkit` e `js-yaml` vêm com ele). `class-validator` e `class-transformer`
+  são peers opcionais e **não** foram instalados.
+- Bootstrap commitado nesta mesma issue: `back/src/openapi.ts` é a config do documento, `main.ts` monta
+  `/docs` fora de produção, e `bun run b:contract` serializa `contracts/openapi.json`. Medido na
+  exportação: o grafo real sobe com o `DataSource` trocado por objeto vazio — nenhuma conexão de banco
+  — e o documento saiu com a única rota do app, `GET /`, `operationId` `healthCheck` e o 200
+  `text/plain` declarados. `openapi-typescript` gerou o tipo desse arquivo em ~37 ms, com
+  `paths["/"].get` apontando para `operations["healthCheck"]`. O `.env` de `back/` continua
+  necessário: o `ConfigModule` valida o schema no boot, e é o `EnvService` quem decide se `/docs`
+  existe. Montado no mesmo grafo, `SwaggerModule.setup` respondeu `/docs` 200 `text/html` e
+  `/docs-json` 200 com `paths: ["/"]`.
 
 ## O que este ADR não decide
 
-- **O bootstrap do documento, o script que serializa `contracts/openapi.json` e o mapa em
-  `docs/arquitetura/`**: segundo passo da issue #3, nesta entrega depois desta decisão aceita. A
-  fiação em `main.ts` conversa com #16.
-- **Como o `front/` chama o client** (estado, camada de API, roteamento, script `f:*`): #5 e #35.
+- **Como o `front/` chama o client** (estado, camada de API, roteamento, script `f:types`): #5 e #35.
+  O arquivo gerado é `front/src/api/contract.ts` e o comando está em
+  [`docs/arquitetura/contrato.md`](../arquitetura/contrato.md).
+- **O check de contrato na pipeline** (regerar e falhar se `contracts/openapi.json` divergir): #10.
 - **Qual status cada erro de domínio leva e a classe que o representa**: #13, que este ADR destrava
   ao fixar a forma. A regra de exceção é de `back/AGENTS.md`: service não conhece `HttpStatus`.
 - **Formato do `id`, nomes de coluna e o que cada entidade expõe**: #7, sobre o glossário de

@@ -5,7 +5,8 @@ Este diretório contém documentação de arquitetura do sistema.
 ## Índice
 
 - [Tests](./tests.md) — hierarquia de testes (E2E vs unitários)
-- [Nomenclatura](./nomenclatura.md) — nomes de arquivos, testes, ADRs
+- [Nomenclatura](./nomenclatura.md) — idioma dos identificadores, nomes de arquivos, testes, ADRs
+- [Contrato](./contrato.md) — pipeline OpenAPI: onde nasce, como regerar, como o front consome
 - Decisões registradas: `docs/adr/` — [001 escolha de banco e ORM](../adr/001-escolha-de-banco-e-orm.md),
   [002 contrato back ↔ front](../adr/002-contrato-back-front.md)
 
