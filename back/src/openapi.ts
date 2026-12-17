@@ -1,4 +1,4 @@
-import { DocumentBuilder } from '@nestjs/swagger';
+import { DocumentBuilder } from "@nestjs/swagger";
 
 /**
  * Configuração do contrato OpenAPI. A forma das mensagens não mora aqui: ela vem
@@ -6,8 +6,10 @@ import { DocumentBuilder } from '@nestjs/swagger';
  */
 export function contractConfig() {
   return new DocumentBuilder()
-    .setTitle('Saldo Zero')
-    .setDescription('API do app de finanças pessoais. Pipeline do contrato: docs/arquitetura/contrato.md')
-    .setVersion('0.0.1')
+    .setTitle("Saldo Zero")
+    .setDescription(
+      "API do app de finanças pessoais. Pipeline do contrato: docs/arquitetura/contrato.md",
+    )
+    .setVersion("0.0.1")
     .build();
 }
