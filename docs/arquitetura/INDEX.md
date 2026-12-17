@@ -10,7 +10,8 @@ Este diretório contém documentação de arquitetura do sistema.
 - [Autenticação](./autenticacao.md) — as quatro rotas, o cookie de sessão e o que o front faz com o 401
 - Decisões registradas: `docs/adr/` — [001 escolha de banco e ORM](../adr/001-escolha-de-banco-e-orm.md),
   [002 contrato back ↔ front](../adr/002-contrato-back-front.md),
-  [003 autenticação](../adr/003-autenticacao.md)
+  [003 autenticação](../adr/003-autenticacao.md),
+  [004 stack do front](../adr/004-stack-do-front.md)
 
 ### `back/`
 
