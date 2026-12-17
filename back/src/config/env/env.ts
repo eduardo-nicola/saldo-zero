@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Modos de execução do app, em um só lugar: o schema valida contra este objeto
@@ -8,15 +8,15 @@ import { z } from 'zod';
  * suíte. `prod` é o que sobe fora da sua máquina.
  */
 export const APP_MODES = {
-  dev: 'dev',
-  prod: 'prod',
-  test: 'test',
+  dev: "dev",
+  prod: "prod",
+  test: "test",
 } as const;
 
 export type AppMode = (typeof APP_MODES)[keyof typeof APP_MODES];
 
 function blankAsUndefined(value: unknown): unknown {
-  return value === '' ? undefined : value;
+  return value === "" ? undefined : value;
 }
 
 /**
@@ -27,7 +27,7 @@ function blankAsUndefined(value: unknown): unknown {
  * Tabela em `docs/arquitetura/back/env.md`.
  */
 export const DB_DEFAULTS = {
-  host: 'localhost',
+  host: "localhost",
   port: 5432,
 } as const;
 

@@ -1,6 +1,6 @@
-import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import type { Env } from './env.js';
+import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import type { Env } from "./env.js";
 
 /**
  * Camada fina sobre o `ConfigService` que resolve o tipo da chave uma única vez.

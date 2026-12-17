@@ -1,7 +1,7 @@
-import { getDataSourceToken } from '@nestjs/typeorm';
-import { Test, type TestingModule } from '@nestjs/testing';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { EnvService } from '@env/env.service.js';
+import { getDataSourceToken } from "@nestjs/typeorm";
+import { Test, type TestingModule } from "@nestjs/testing";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { EnvService } from "@env/env.service.js";
 
 /**
  * Subir o `AppModule` é o que prova o wiring do `ConfigModule`: a validação
@@ -17,18 +17,18 @@ import { EnvService } from '@env/env.service.js';
  * configuração. Quem bate no banco de verdade é a suíte de integração com o
  * banco, da issue #9.
  */
-describe('ConfigModule no AppModule', () => {
+describe("ConfigModule no AppModule", () => {
   let app: TestingModule | undefined;
 
   beforeEach(() => {
-    vi.stubEnv('APP_PORT', '4321');
-    vi.stubEnv('DB_HOST', 'db.internal');
-    vi.stubEnv('DB_PORT', '6432');
-    vi.stubEnv('DB_USERNAME', 'app');
-    vi.stubEnv('DB_PASSWORD', 'senha-do-app');
-    vi.stubEnv('DB_NAME', 'db');
-    vi.stubEnv('OBSERVE_APP_KEY', '');
-    vi.stubEnv('OBSERVE_APP_SECRET', '');
+    vi.stubEnv("APP_PORT", "4321");
+    vi.stubEnv("DB_HOST", "db.internal");
+    vi.stubEnv("DB_PORT", "6432");
+    vi.stubEnv("DB_USERNAME", "app");
+    vi.stubEnv("DB_PASSWORD", "senha-do-app");
+    vi.stubEnv("DB_NAME", "db");
+    vi.stubEnv("OBSERVE_APP_KEY", "");
+    vi.stubEnv("OBSERVE_APP_SECRET", "");
   });
 
   afterEach(async () => {
@@ -37,8 +37,8 @@ describe('ConfigModule no AppModule', () => {
     vi.unstubAllEnvs();
   });
 
-  it('entrega a configuração validada pelo ConfigService', async () => {
-    const { AppModule } = await import('@/app.module.js');
+  it("entrega a configuração validada pelo ConfigService", async () => {
+    const { AppModule } = await import("@/app.module.js");
     app = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(getDataSourceToken())
       .useValue({})
@@ -46,10 +46,10 @@ describe('ConfigModule no AppModule', () => {
     await app.init();
 
     const env = app.get(EnvService);
-    expect(env.get('APP_PORT')).toBe(4321);
-    expect(env.get('DB_HOST')).toBe('db.internal');
-    expect(env.get('DB_PORT')).toBe(6432);
-    expect(env.get('DB_NAME')).toBe('db');
-    expect(env.get('OBSERVE_APP_KEY')).toBeUndefined();
+    expect(env.get("APP_PORT")).toBe(4321);
+    expect(env.get("DB_HOST")).toBe("db.internal");
+    expect(env.get("DB_PORT")).toBe(6432);
+    expect(env.get("DB_NAME")).toBe("db");
+    expect(env.get("OBSERVE_APP_KEY")).toBeUndefined();
   });
 });

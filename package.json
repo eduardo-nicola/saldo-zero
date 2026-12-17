@@ -17,6 +17,7 @@
     "b:test": "bun run --cwd back test",
     "b:test:cov": "bun run --cwd back test:cov",
     "b:test:e2e": "bun run --cwd back test:e2e",
+    "b:contract": "bun run --cwd back contract",
 
     "f:dev": "bun run --cwd front dev"
   }

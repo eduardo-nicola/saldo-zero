@@ -39,11 +39,11 @@ Um passo não está pronto enquanto `bun run lint` e os testes do app que você 
 
 ## Indeciso ainda
 
-Estas perguntas travam trabalho e ninguém respondeu. Não invente resposta: pergunte. Cada uma é uma
-issue no kanban, e a resposta fecha a issue no mesmo commit do ADR.
+Lista vazia desde 2026-12-17: #2 (banco e ORM), #3 (contrato) e #6 (idioma dos identificadores)
+foram respondidas e cada resposta virou regra em `docs/`.
 
-- Contrato back ↔ front: OpenAPI gerado com `@nestjs/swagger`, ou tipos escritos à mão? — issue #3.
-- Idioma dos identificadores: inglês no código e português no domínio? — issue #6.
+O mecanismo continua: pergunta que trava trabalho vira issue no kanban antes de virar código. Não
+invente resposta: pergunte. A resposta fecha a issue no mesmo commit do ADR ou da regra.
 
 ## Como manter os AGENTS.md deste repo
 

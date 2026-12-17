@@ -4,13 +4,17 @@ Aplicação NestJS 12, ESM, Bun, Vitest. Vale junto com `../AGENTS.md`.
 
 ## Comandos (de `back/`)
 
-- `bun install` é na raiz. · De `back/`: `bun run dev` — watch. · `bun run test` — unit. · `bun run test:e2e` — `test/`. · `bun run lint` — oxlint com tipos. · `bun run build`.
-- Os mesmos scripts têm apelido na raiz: `bun run b:dev`, `b:build`, `b:lint`, `b:test`, `b:test:e2e`. Argumento passa depois de `--`: `bun run b:test -- app.controller`.
+- `bun install` é na raiz. · De `back/`: `bun run dev` — watch. · `bun run test` — unit. · `bun run test:e2e` — `test/`. · `bun run lint` — oxlint com tipos. · `bun run build`. · `bun run contract` — reescreve `../contracts/openapi.json`.
+- Os mesmos scripts têm apelido na raiz: `bun run b:dev`, `b:build`, `b:lint`, `b:test`, `b:test:e2e`, `b:contract`. Argumento passa depois de `--`: `bun run b:test -- app.controller`.
 
 ## Estrutura
 
 - `src/main.ts` cria o app e escuta em `APP_PORT` (3000), lido pelo `EnvService`. `src/app.module.ts` é o módulo raiz e importa os demais.
-- Um diretório por contexto do domínio, do lado de `docs/regras-de-negocio/`: `src/<contexto>/<contexto>.module.ts`, `.controller.ts`, `.service.ts`, e os arquivos que o contexto precisar. Controller faz HTTP e nada mais; regra de negócio fica no service; persistência fica atrás de um provider que o service injeta.
+- Um diretório por contexto do domínio, do lado de `docs/regras-de-negocio/`, em
+  `src/modules/<contexto>/` com o nome inglês do glossário de `../docs/arquitetura/nomenclatura.md`:
+  `src/modules/transaction/transaction.module.ts`, `transaction.controller.ts`,
+  `transaction.service.ts`, e os arquivos que o contexto precisar. Controller faz HTTP e nada mais;
+  regra de negócio fica no service; persistência fica atrás de um provider que o service injeta.
 - `AppController`/`AppService` são do bootstrap do Nest: apague quando o primeiro contexto real existir, não os use para código de domínio.
 - Toda dependência que um módulo usa vem do seu `imports`/`providers`. Nada de singleton importado de fora do grafo do Nest.
 - Import entre pastas de `back/src` usa os aliases do `tsconfig.json` (`@/`, `@config/`, `@env/`), não `../../`. Sem `baseUrl` no `tsconfig.json`: o TS 6 o deprecia. Regra completa em `../docs/arquitetura/nomenclatura.md`.
@@ -18,6 +22,10 @@ Aplicação NestJS 12, ESM, Bun, Vitest. Vale junto com `../AGENTS.md`.
 ## Regras duras
 
 - Valide entrada com `StandardSchemaValidationPipe` e um schema (`@Body({ schema })`, `@Param('id', { schema })`). Não adicione `class-validator` nem DTO com decorators de metadata.
+- Rota nova declara a resposta no OpenAPI e o contrato é regerado no mesmo commit: sem
+  `@ApiOkResponse({ standardSchema })` o verbo entra no documento sem corpo e o tipo gerado no front
+  vem `unknown`, sem erro em build. `bun run b:contract` reescreve `contracts/openapi.json`; pipeline
+  e pegadinhas em `../docs/arquitetura/contrato.md`.
 - Erros de domínio têm tipo próprio e viram status HTTP num exception filter registrado no módulo raiz. Service não conhece `HttpStatus`.
 - Antes de adicionar uma biblioteca, procure o pacote de primeira classe do Nest para o caso. As skills em `.agents/skills/` cobrem banco de dados, auth, permissões, filas, agendamento, outbox, idempotência, resiliência, OpenAPI, health checks, config, e apontam para a documentação atual (`docs.nestjs.com/llms.txt`).
 - `npx @nestjs/skills add --agent agents` instala e atualiza essas skills. Rode quando o projeto pedir um tema que nenhuma skill cobre.

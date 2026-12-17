@@ -1,5 +1,5 @@
-import { Global, Module } from '@nestjs/common';
-import { EnvService } from '@env/env.service.js';
+import { Global, Module } from "@nestjs/common";
+import { EnvService } from "@env/env.service.js";
 
 @Global()
 @Module({
