@@ -25,7 +25,8 @@ segmento de rota ser código, não palavra de tela.
 2. **Descobrir o estado de login é uma chamada.** No boot, `GET /me`. 200 → logado, com o usuário na
    mão; 401 → não logado. Não há "estado de auth" derivado de armazenamento local.
 3. **Entrar é sair do app.** Um `401` em qualquer rota de dado, ou o clique em "Entrar com Google",
-   leva a `location.href` para `AUTH_PUBLIC_URL + '/auth/oidc/google/login?redirectTo=' + caminhoAtual`.
+   leva a `location.href` para `backPublic + '/auth/oidc/google/login?redirectTo=' + caminhoAtual`
+   (`backPublic` é a chave da origem do back em `docs/arquitetura/back/urls.md`).
    A URL é a do back porque a rota não existe na origem da SPA; sendo navegação de topo, não precisa de
    CORS.
 4. **`fetch` com credenciais.** Toda chamada ao back é `credentials: 'include'`; sem isso o browser não

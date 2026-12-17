@@ -5,6 +5,9 @@ backend. O `ConfigModule.forRoot` do módulo raiz valida o `process.env` contra
 ele no boot, e o `EnvService` (`back/src/config/env/env.service.ts`) entrega o valor
 já interpretado (número, enum, default aplicado).
 
+URL não entra aqui: o valor por `APP_MODE` mora em `back/src/config/url/url.ts` e
+se lê pelo `UrlService`. Regra e tabela em [`urls.md`](./urls.md).
+
 | Variável             | Default       | Tipo no `EnvService`  | Lida por                                           |
 | -------------------- | ------------- | --------------------- | -------------------------------------------------- |
 | `APP_PORT`           | `3000`        | `number`              | `src/main.ts` — porta de escuta                    |
@@ -35,6 +38,7 @@ já interpretado (número, enum, default aplicado).
 - O caminho de leitura é `EnvService` → `ConfigService`. O `EnvService` é global (`AppConfigModule`): contexto nenhum declara provider de config próprio.
 - `{ infer: true }` do `ConfigService` é um flag só de tipo — em runtime `get` devolve o mesmo valor. Ele existe para a chave casar com o tipo declarado no schema, e por isso fica preso uma vez no `src/config/env/env.service.ts`: fora dele, ninguém escreve a opção.
 - `process.env` fora de `src/config/env/env.ts` e de `src/main.ts`: só em caso justificado nesta tabela.
+- URL não vira chave deste schema: vai para `src/config/url/url.ts` e chega por `UrlService` (`urls.md`).
 - **`NODE_ENV` não é `APP_MODE`.** O guard de produção do `@nestjs/authentication` se recusa a subir
   sessão em memória olhando `NODE_ENV` (medido no ADR 003), enquanto o app decide CORS, `/docs` e log por
   `APP_MODE`. Deploy que define só `APP_MODE=prod` sobe com sessão em memória: login perdido no restart.
@@ -50,9 +54,9 @@ código chegar. Obrigatória sem default derruba a subida, como as demais.
 | ---------------------- | --------------------------- | -------------------- | -------- |
 | `GOOGLE_CLIENT_ID`     | obrigatória                 | `string`             | `oidc.providers.google`, nas opções de `AuthenticationModule.forRootAsync` |
 | `GOOGLE_CLIENT_SECRET` | obrigatória                 | `string`             | idem |
-| `AUTH_PUBLIC_URL`      | obrigatória                 | `string`             | `oidc.callbackUrl`: a origem pública do back, de que se monta `/auth/oidc/google/callback` |
-| `AUTH_FRONT_ORIGIN`    | `'http://localhost:5173'`   | `string`             | CORS com credenciais, `session.trustedOrigins` e `enableCsrfProtection({ trustedOrigins })` |
 | `AUTH_COOKIE_SECURE`   | `true`                      | `boolean`            | `session.cookie.secure` e `oidc.cookie.secure` — `false` só em dev fora de `localhost` |
+
+As duas URLs que havia nesta tabela não são ambiente: `AUTH_PUBLIC_URL` virou a chave `backPublic` e `AUTH_FRONT_ORIGIN` a chave `front` de `src/config/url/url.ts` (`urls.md`). Quem as lê — CORS, `session.trustedOrigins`, CSRF e `oidc.callbackUrl` — injeta `UrlService`.
 
 Não há segredo de token: a sessão é opaca, então `JWT_SECRET` não entra nesta tabela (ADR 003).
 

@@ -2,6 +2,8 @@ import { getDataSourceToken } from "@nestjs/typeorm";
 import { Test, type TestingModule } from "@nestjs/testing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EnvService } from "@env/env.service.js";
+import { UrlService } from "@url/url.service.js";
+import { URL_KEYS } from "@url/url.js";
 
 /**
  * Subir o `AppModule` é o que prova o wiring do `ConfigModule`: a validação
@@ -51,5 +53,11 @@ describe("ConfigModule no AppModule", () => {
     expect(env.get("DB_PORT")).toBe(6432);
     expect(env.get("DB_NAME")).toBe("db");
     expect(env.get("OBSERVE_APP_KEY")).toBeUndefined();
+
+    // `APP_MODE` não está stubado, então é `dev`: prova que o `UrlService` é
+    // global e que ele resolve a URL pelo modo que o ambiente definiu.
+    expect(app.get(UrlService).getOrThrow(URL_KEYS.front)).toBe(
+      "http://localhost:5173",
+    );
   });
 });

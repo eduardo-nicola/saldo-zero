@@ -5,7 +5,7 @@ import { SwaggerModule } from '@nestjs/swagger';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { AppModule } from '@/app.module.js';
-import { contractConfig } from '@/openapi.js';
+import { contractConfig } from '@config/openapi.js';
 
 /**
  * Serializa o contrato em `contracts/openapi.json`.

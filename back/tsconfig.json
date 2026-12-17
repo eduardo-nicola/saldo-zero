@@ -18,7 +18,8 @@
     "paths": {
       "@/*": ["./src/*"],
       "@config/*": ["./src/config/*"],
-      "@env/*": ["./src/config/env/*"]
+      "@env/*": ["./src/config/env/*"],
+      "@url/*": ["./src/config/url/*"]
     },
     "incremental": true,
     "skipLibCheck": true,

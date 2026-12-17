@@ -15,6 +15,7 @@ Este diretório contém documentação de arquitetura do sistema.
 ### `back/`
 
 - [Env](./back/env.md) — variáveis de ambiente do backend, schema e defaults
+- [URLs](./back/urls.md) — tabela de URLs por `APP_MODE` e o `UrlService` que resolve
 
 ## Por onde começar
 
