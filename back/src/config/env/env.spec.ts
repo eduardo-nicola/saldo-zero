@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { APP_MODES, EnvSchema } from './env.js';
+import { APP_MODES, DB_DEFAULTS, EnvSchema } from './env.js';
 
-/** `DATABASE_URL` é obrigatória (`ADR 001`), então todo parse que deve passar precisa dela. */
+/**
+ * Usuário, senha e banco são obrigatórios (`ADR 001`): sem eles o app não sobe,
+ * e o driver `pg` cairia no `PGUSER`/`PGPASSWORD` do processo. Todo parse que
+ * deve passar precisa dos três.
+ */
 const COM_BANCO = {
-  DATABASE_URL: 'postgres://postgres@localhost:5432/saldozero',
+  DB_USERNAME: 'postgres',
+  DB_PASSWORD: 'postgres',
+  DB_NAME: 'saldozero',
 };
 
 describe('EnvSchema', () => {
@@ -46,10 +52,14 @@ describe('EnvSchema', () => {
     const env = EnvSchema.parse({
       ...COM_BANCO,
       APP_MODE: '',
+      DB_HOST: '',
+      DB_PORT: '',
       OBSERVE_APP_KEY: '',
     });
 
     expect(env.APP_MODE).toBe('dev');
+    expect(env.DB_HOST).toBe(DB_DEFAULTS.host);
+    expect(env.DB_PORT).toBe(DB_DEFAULTS.port);
     expect(env.OBSERVE_APP_KEY).toBeUndefined();
   });
 
@@ -63,24 +73,41 @@ describe('EnvSchema', () => {
     expect(env).not.toHaveProperty('QUALQUER_COISA');
   });
 
-  it('exige DATABASE_URL: sem banco o app não sobe', () => {
-    expect(EnvSchema.safeParse({}).success).toBe(false);
+  it('usa os padrões de host e porta do banco', () => {
+    const env = EnvSchema.parse(COM_BANCO);
+
+    expect(env.DB_HOST).toBe(DB_DEFAULTS.host);
+    expect(env.DB_PORT).toBe(DB_DEFAULTS.port);
   });
 
-  it.each([
-    'postgres://postgres@localhost:5432/saldozero',
-    'postgresql://user:senha@db.internal:5432/saldozero',
-  ])('aceita DATABASE_URL %j', (url) => {
-    expect(EnvSchema.parse({ DATABASE_URL: url }).DATABASE_URL).toBe(url);
+  it('converte DB_PORT de string para número', () => {
+    expect(EnvSchema.parse({ ...COM_BANCO, DB_PORT: '6432' }).DB_PORT).toBe(
+      6432,
+    );
   });
 
-  it.each([
-    '',
-    'abc',
-    'localhost:5432/saldozero',
-    'mysql://u@h/db',
-    'https://x.dev',
-  ])('rejeita DATABASE_URL %j que não é URL do Postgres', (url) => {
-    expect(EnvSchema.safeParse({ DATABASE_URL: url }).success).toBe(false);
+  it.each(['0', '65536', 'abc', '1.5'])('rejeita DB_PORT %j', (port) => {
+    expect(EnvSchema.safeParse({ ...COM_BANCO, DB_PORT: port }).success).toBe(
+      false,
+    );
   });
+
+  it.each(['DB_USERNAME', 'DB_PASSWORD', 'DB_NAME'])(
+    'exige %s: sem banco o app não sobe',
+    (name) => {
+      const env: Record<string, string> = { ...COM_BANCO };
+      delete env[name];
+
+      expect(EnvSchema.safeParse(env).success).toBe(false);
+    },
+  );
+
+  it.each(['DB_USERNAME', 'DB_PASSWORD', 'DB_NAME'])(
+    'rejeita %s vazia',
+    (name) => {
+      expect(EnvSchema.safeParse({ ...COM_BANCO, [name]: '' }).success).toBe(
+        false,
+      );
+    },
+  );
 });
