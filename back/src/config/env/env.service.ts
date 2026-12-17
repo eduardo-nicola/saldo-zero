@@ -4,12 +4,6 @@ import type { Env } from './env.js';
 
 /**
  * Camada fina sobre o `ConfigService` que resolve o tipo da chave uma única vez.
- *
- * O `ConfigService` só associa a chave ao tipo declarado em `Env` quando a
- * chamada passa `{ infer: true }` — e o flag é só de tipo: em runtime `get`
- * devolve exatamente o mesmo valor. Repetir a opção em cada leitura não agrega
- * nada, então ela mora aqui e o resto do app injeta `EnvService`.
- *
  * Chave nova não se declara aqui: entra no schema de `env.ts` e já chega tipada.
  */
 @Injectable()
