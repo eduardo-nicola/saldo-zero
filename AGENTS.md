@@ -28,7 +28,7 @@ Um passo não está pronto enquanto `bun run lint` e os testes do app que você 
 - O `package.json` da raiz declara os `workspaces` e os apelidos `b:*` / `f:*` dos scripts dos apps. Nenhuma dependência aqui: dependência entra no `package.json` do app que a usa.
 - Um app não importa código do outro. O workspace compartilha instalador e lockfile, não a fronteira entre eles.
 - Os dois apps são ESM: import relativo termina em `.js`, `__dirname` não existe (use `import.meta.dirname`).
-- Prettier: aspas simples e vírgula final. Lint é `oxlint`, e `typescript/no-floating-promises` é erro.
+- Formato vem do Prettier configurado em `back/.prettierrc`: aspas duplas e vírgula final. Lint é `oxlint`, e `typescript/no-floating-promises` é erro.
 - Comentário em código só o estritamente necessário. A explicação mora em `docs/`; no código cabe só a referência: `// Decidido em docs/adr/001-escolha-de-banco-e-orm.md`. Não reescreva em comentário o que já está no doc.
 - Commits seguem `tipo: descrição` em pt-br, como o histórico (`doc: pt-br skills`).
 - `.env` não se commita. Nunca grave chave de serviço em arquivo de código por conta própria.
