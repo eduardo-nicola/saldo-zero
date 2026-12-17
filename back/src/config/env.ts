@@ -26,12 +26,21 @@ function blankAsUndefined(value: unknown): unknown {
  *
  * Tabela em `docs/arquitetura/back/env.md`.
  */
+/** URL de conexão do Postgres (`ADR 001`). Obrigatória: sem banco o app não sobe. */
+const DatabaseUrlSchema = z
+  .url('DATABASE_URL deve ser uma URL de conexão')
+  .refine(
+    (url) => url.startsWith('postgres://') || url.startsWith('postgresql://'),
+    'DATABASE_URL deve usar o protocolo postgres://',
+  );
+
 export const EnvSchema = z.object({
   APP_PORT: z.coerce.number().int().min(1).max(65_535).default(3000),
   APP_MODE: z.preprocess(
     blankAsUndefined,
     z.enum(APP_MODES).default(APP_MODES.dev),
   ),
+  DATABASE_URL: DatabaseUrlSchema,
   OBSERVE_APP_KEY: z.preprocess(blankAsUndefined, z.string().optional()),
   OBSERVE_APP_SECRET: z.preprocess(blankAsUndefined, z.string().optional()),
 });

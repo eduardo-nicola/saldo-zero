@@ -9,6 +9,7 @@ default aplicado).
 | -------------------- | --------- | --------------------------- | --------------------------------------------------- |
 | `APP_PORT`           | `3000`    | `number`                    | `src/main.ts` — porta de escuta                     |
 | `APP_MODE`           | `'dev'`   | `AppMode`                   | `src/main.ts` — log da URL no boot, só em `dev`     |
+| `DATABASE_URL`       | obrigatória | `string` (URL `postgres://`) | `src/app.module.ts` → `TypeOrmModule.forRootAsync` |
 | `OBSERVE_APP_KEY`    | ausente   | `string \| undefined`       | `src/app.module.ts` → `ObserveModule.forRootAsync` |
 | `OBSERVE_APP_SECRET` | ausente   | `string \| undefined`     | `src/app.module.ts` → `ObserveModule.forRootAsync`  |
 
@@ -17,6 +18,7 @@ default aplicado).
 - O `.env` lido é o do diretório de trabalho (`back/.env`). Copie `back/.env.exemple` para `back/.env`.
 - `.env` não se commita. `OBSERVE_APP_KEY`/`OBSERVE_APP_SECRET` ausentes ou vazios = nenhuma telemetria enviada.
 - Variável obrigatória malformada derruba a subida do app, não a primeira requisição que precisa dela.
+- `DATABASE_URL` não tem default: sem banco o app não sobe, e `retryAttempts: 1` faz a falha ser imediata (`docs/adr/001-escolha-de-banco-e-orm.md`).
 - Variável nova entra no schema de `back/src/config/env.ts`, nesta tabela e em `back/.env.exemple`, no mesmo commit.
 - String vazia conta como ausente (`blankAsUndefined` em `env.ts`): `APP_MODE=` no `.env` cai no default em vez de virar `''`.
 - Os modos são as três chaves de `APP_MODES` (`src/config/env.ts`), e o tipo é `AppMode`, derivado do próprio objeto. Comparar com `APP_MODES.dev`, nunca com `'dev'` solto. Valor fora dos três derruba a subida; ninguém duplica a lista em outro arquivo.

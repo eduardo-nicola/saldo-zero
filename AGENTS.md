@@ -41,7 +41,6 @@ Um passo não está pronto enquanto `bun run lint` e os testes do app que você 
 Estas perguntas travam trabalho e ninguém respondeu. Não invente resposta: pergunte. Cada uma é uma
 issue no kanban, e a resposta fecha a issue no mesmo commit do ADR.
 
-- Banco e ORM (nada instalado em `back/`) — issue #2.
 - Contrato back ↔ front: OpenAPI gerado com `@nestjs/swagger`, ou tipos escritos à mão? — issue #3.
 - Idioma dos identificadores: inglês no código e português no domínio? — issue #6.
 
