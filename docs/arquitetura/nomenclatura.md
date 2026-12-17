@@ -35,6 +35,8 @@ Nome novo que não esteja aqui entra adicionando a linha no mesmo commit.
 | Nome no domínio | Identificador |
 | --- | --- |
 | usuário | `user` |
+| sessão | `session` |
+| provedor de identidade | `provider` (`google` no momento, ADR 003) |
 | conta | `account` |
 | cartão | `card` |
 | limite do cartão | `creditLimit` |

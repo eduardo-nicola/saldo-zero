@@ -44,4 +44,6 @@ Aplicação NestJS 12, ESM, Bun, Vitest. Vale junto com `../AGENTS.md`.
 
 - Regra de domínio, saldo, data, valor monetário: `../docs/regras-de-negocio/`.
 - Camada, pasta, banco, contrato com o front, migração: `../docs/arquitetura/`.
+- Login, sessão, guard de rota, origem confiável, rate limit: `../docs/arquitetura/autenticacao.md`
+  (`docs/adr/003-autenticacao.md`). Não há senha nem token neste app: não escreva código que assuma um.
 - Decisão difícil de reverter: abra `../docs/adr/NNNN-<assunto>.md`.
