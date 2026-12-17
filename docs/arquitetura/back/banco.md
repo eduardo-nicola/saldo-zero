@@ -1,19 +1,28 @@
 # Banco (`back/`)
 
 Decidido em `docs/adr/001-escolha-de-banco-e-orm.md` (Postgres 16 + TypeORM) e modelado na
-issue #7. As entidades vivem em `back/src/database/` e a migração do esqueleto é a fonte do
-schema: `synchronize: false`, sempre. Migração nova é SQL escrito à mão — as `CHECK`, os índices
-parciais e o `NULLS NOT DISTINCT` não caberiam em `migration:generate`.
+issue #7. O schema é o SQL versionado de `back/migrations/1797549010228-esqueleto.sql` —
+`synchronize: false`, sempre. Migração é SQL escrito à mão: os `CHECK`s, os índices parciais e o
+`NULLS NOT DISTINCT` não caberiam em `migration:generate`. **Entities, `DataSource` de CLI,
+runner e wiring de módulo nascem com a #12** (a estrutura de pastas é instrução dela); quando
+existirem, a entity espelha o SQL, não o contrário.
 
 O idioma dos nomes segue `docs/arquitetura/nomenclatura.md`: tabela e coluna em `snake_case`
-inglês (a `SnakeNamingStrategy` de `src/database/naming.ts` deriva a coluna da propriedade
-camelCase), e o vocabulário vem do glossário.
+inglês — atenção medida: o default do TypeORM mantém a propriedade `camelCase` como coluna, a
+#12 precisa de `SnakeNamingStrategy` ou `name:` explícito para casar com este SQL. O
+vocabulário vem do glossário.
 
-## Subir e migrar
+## Subir e aplicar
 
 ```bash
 docker compose up -d db   # raiz do repo — Postgres 16 com volume (compose.yaml)
-bun run b:migrate         # aplica as migrações pendentes em back/.env
+```
+
+Aplicar o esqueleto no dev, até existir o runner da #12:
+
+```bash
+psql "postgres://postgres:postgres@localhost:5432/saldozero" \
+  -f back/migrations/1797549010228-esqueleto.sql
 ```
 
 Os valores de dev são os de `back/.env.exemple` (`postgres`/`postgres`/`saldozero`); o
@@ -130,8 +139,9 @@ quitação de fatura (`transferência conta → cartão`), que também move as c
    `direction`) sem tocar saldo — `contas-e-cartao.md` pede exatamente isso.
 6. **Profundidade 2 de categoria é da aplicação.** "Pai de pai" não se expressa em `CHECK`;
    o service recusa criar filho de filho (`categorias.md`, regra 2).
-7. **`uuid` para toda chave.** `gen_random_uuid()` no default; dinheiro é `bigint` com o
-   transformer `CENTS` (regra 4 do ADR 001: o `pg` devolve `string`, a conversão é explícita).
+7. **`uuid` para toda chave e centavos com conversão explícita.** `gen_random_uuid()` no
+   default; dinheiro é `bigint` — o `pg` devolve `string` (regra 4 do ADR 001), e o transformer
+   da entity (que a #12 escreve) converte no ponto da aritmética.
 
 ## Índices e as somas
 
@@ -150,7 +160,8 @@ quitação de fatura (`transferência conta → cartão`), que também move as c
 ## Fora do esqueleto
 
 - `sessions` e `oidc_states` (ADR 003) entram com #19.
-- Providers de persistência por contexto e a estrutura `src/modules/` são #12.
+- Entities, `DataSource` de CLI, runner de migração, `snake_case` no TypeORM e o resto da
+  estrutura (`src/modules/`) nascem com a #12, com as instruções dela.
 - Suíte de integração batendo neste banco é #9 — o harness validou o schema à mão em
-  2026-12-17: migração `up`/`down`/`up`, 20 casos de `CHECK`/constraint no `psql`, e round-trip
-  pelas entities com `bun run b:migrate` e boot real do `AppModule`.
+  2026-12-17: `up`/`down`/`up` e ~25 casos de `CHECK`/constraint no `psql` contra Postgres 16
+  do compose, mais boot real do `AppModule`.

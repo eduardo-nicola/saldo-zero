@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { APP_MODES, DB_DEFAULTS, EnvSchema, parseEnv } from "./env.js";
+import { APP_MODES, DB_DEFAULTS, EnvSchema } from "./env.js";
 
 /**
  * Usuário, senha e banco são obrigatórios (`ADR 001`): sem eles o app não sobe,
@@ -110,16 +110,4 @@ describe("EnvSchema", () => {
       );
     },
   );
-
-  it("parseEnv entrega o mesmo parse do boot para a CLI de migração", () => {
-    const env = parseEnv({ ...COM_BANCO, APP_PORT: "5555" });
-
-    expect(env.APP_PORT).toBe(5555);
-    expect(env.DB_HOST).toBe(DB_DEFAULTS.host);
-    expect(env.DB_NAME).toBe("saldozero");
-  });
-
-  it("parseEnv derruba sem banco, como o boot", () => {
-    expect(() => parseEnv({ APP_PORT: "3000" })).toThrow();
-  });
 });
