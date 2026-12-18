@@ -5,6 +5,7 @@ Aplicação NestJS 12, ESM, Bun, Vitest. Vale junto com `../AGENTS.md`.
 ## Comandos (de `back/`)
 
 - `bun install` é na raiz. · De `back/`: `bun run dev` — watch. · `bun run test` — unit. · `bun run test:e2e` — `test/`. · `bun run lint` — oxlint com tipos. · `bun run build`. · `bun run contract` — reescreve `../contracts/openapi.json`.
+- Dependência local: `docker compose up -d db` na raiz do repo sobe o Postgres 16 do esqueleto (`compose.yaml`, volume, credenciais de dev em `back/.env.exemple`). O SQL versionado mora em `back/migrations/`; entities, runner e wiring nascem com a #12.
 - Os mesmos scripts têm apelido na raiz: `bun run b:dev`, `b:build`, `b:lint`, `b:test`, `b:test:e2e`, `b:contract`. Argumento passa depois de `--`: `bun run b:test -- app.controller`.
 
 ## Estrutura

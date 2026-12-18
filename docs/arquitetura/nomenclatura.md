@@ -49,6 +49,12 @@ Nome novo que não esteja aqui entra adicionando a linha no mesmo commit.
 | transferência | `transfer` |
 | rebatida (reversão) | `reversal` |
 | estado do lançamento | `state`: `paid` · `unpaid` |
+| sentido do valor (despesa/receita de uma régua ou lançamento) | `direction` |
+| compra de origem (grupo das parcelas) | `purchase` (`purchaseId`) |
+| ocorrência de recorrência | `occurrence` (`recurrenceId`) |
+| período da régua | `period`: `week` · `month` · `year` |
+| fechamento e vencimento da fatura | `statementClosingDay` · `statementDueDay` |
+| ocultar categoria | `hidden` |
 | vencimento / a data do lançamento | `date` |
 | valor em centavos | `amountCents` |
 | recorte de mês | `monthCut` |

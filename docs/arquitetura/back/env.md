@@ -38,6 +38,8 @@ se lê pelo `UrlService`. Regra e tabela em [`urls.md`](./urls.md).
 - O caminho de leitura é `EnvService` → `ConfigService`. O `EnvService` é global (`AppConfigModule`): contexto nenhum declara provider de config próprio.
 - `{ infer: true }` do `ConfigService` é um flag só de tipo — em runtime `get` devolve o mesmo valor. Ele existe para a chave casar com o tipo declarado no schema, e por isso fica preso uma vez no `src/config/env/env.service.ts`: fora dele, ninguém escreve a opção.
 - `process.env` fora de `src/config/env/env.ts` e de `src/main.ts`: só em caso justificado nesta tabela.
+- O `process.env` é lido só nos dois arquivos acima; quando a #12 criar o `DataSource` de CLI
+  (sem DI do Nest), o parse continua saindo de `env.ts`, não de arquivo de fora.
 - URL não vira chave deste schema: vai para `src/config/url/url.ts` e chega por `UrlService` (`urls.md`).
 - **`NODE_ENV` não é `APP_MODE`.** O guard de produção do `@nestjs/authentication` se recusa a subir
   sessão em memória olhando `NODE_ENV` (medido no ADR 003), enquanto o app decide CORS, `/docs` e log por

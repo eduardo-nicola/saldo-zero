@@ -1,0 +1,18 @@
+# Dependência local do back: Postgres 16 (ADR 001). Sobe com os mesmos valores
+# de `back/.env.exemple`; credencial fora deles, passe `--env-file back/.env`.
+name: saldo-zero
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-saldozero}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:

@@ -14,8 +14,6 @@ async function bootstrap() {
   const env = app.get(EnvService);
   const port = env.getOrThrow("APP_PORT");
   const dev = env.get("APP_MODE") === APP_MODES.dev;
-  // Montar depois do `listen` deixa /docs em 404 no platform-node (medido). Rota
-  // aberta só em dev: regra 10 do ADR 002.
   if (dev) {
     SwaggerModule.setup("docs", app, () =>
       SwaggerModule.createDocument(app, contractConfig()),
