@@ -18,7 +18,7 @@ App de finanças pessoais em um monorepo de Bun workspaces: `back/` é a API Nes
 | App   | Instalar                | Rodar em dev        | Testes                                    | Verificação      |
 | ----- | ----------------------- | ------------------- | ----------------------------------------- | ---------------- |
 | `back`  | `bun install` (raiz)  | `bun run b:dev` (raiz) · `bun run dev` (em `back/`) | `b:test` · `b:test:e2e`           | `bun run b:lint` |
-| `front` | `bun install` (raiz)  | TODO — sem script `f:*` até o app ter script | TODO                            | TODO             |
+| `front` | `bun install` (raiz)  | `bun run f:dev` (raiz) · `bun run dev` (em `front/`) | `f:test`                          | `bun run f:lint` |
 
 Um passo não está pronto enquanto `bun run lint` e os testes do app que você mudou não passarem. Rode os dois e mostre a saída.
 
@@ -27,8 +27,8 @@ Um passo não está pronto enquanto `bun run lint` e os testes do app que você 
 - Bun é o package manager. O único lockfile é `bun.lock` na raiz: não gere `package-lock.json`, `yarn.lock` nem `pnpm-lock.yaml`, nem lockfile dentro de `back/` ou `front/`. Rodar `bun install` de uma pasta de app já resolve o workspace da raiz, então não há como errar aí.
 - O `package.json` da raiz declara os `workspaces` e os apelidos `b:*` / `f:*` dos scripts dos apps. Nenhuma dependência aqui: dependência entra no `package.json` do app que a usa.
 - Um app não importa código do outro. O workspace compartilha instalador e lockfile, não a fronteira entre eles.
-- Os dois apps são ESM: import relativo termina em `.js`, `__dirname` não existe (use `import.meta.dirname`).
-- Formato vem do Prettier configurado em `back/.prettierrc`: aspas duplas e vírgula final. Lint é `oxlint`, e `typescript/no-floating-promises` é erro.
+- Os dois apps são ESM: `__dirname` não existe (use `import.meta.dirname`). Import relativo termina em `.js` no `back/`, que roda em Node; no `front/` o bundler resolve `./x` sem extensão e não conhece `.js` de arquivo `.tsx`.
+- Formato vem do Prettier configurado no `.prettierrc` da raiz, um config para os dois apps (`extends` em `.prettierrc` é ignorado, então não há config por app): aspas duplas e vírgula final. Lint é `oxlint`, e `typescript/no-floating-promises` é erro.
 - Comentário em código só o estritamente necessário. A explicação mora em `docs/`; no código cabe só a referência: `// Decidido em docs/adr/001-escolha-de-banco-e-orm.md`. Não reescreva em comentário o que já está no doc.
 - Commits seguem `tipo: descrição` em pt-br, como o histórico (`doc: pt-br skills`).
 - `.env` não se commita. Nunca grave chave de serviço em arquivo de código por conta própria.
@@ -39,9 +39,10 @@ Um passo não está pronto enquanto `bun run lint` e os testes do app que você 
 
 ## Indeciso ainda
 
-Lista vazia desde 2026-12-17: #2 (banco e ORM), #3 (contrato) e #6 (idioma dos identificadores)
-foram respondidas e cada resposta virou regra em `docs/`. #4 (autenticação) foi respondida na própria
-issue, sem nunca ter entrado nesta lista: identidade do Google, sessão em cookie httpOnly, ADR 003.
+Lista vazia desde 2026-12-17: #2 (banco e ORM), #3 (contrato), #6 (idioma dos identificadores) e #5
+(stack do front — ADR 004) foram respondidas e cada resposta virou regra em `docs/`. #4
+(autenticação) foi respondida na própria issue, sem nunca ter entrado nesta lista: identidade do
+Google, sessão em cookie httpOnly, ADR 003.
 
 O mecanismo continua: pergunta que trava trabalho vira issue no kanban antes de virar código. Não
 invente resposta: pergunte. A resposta fecha a issue no mesmo commit do ADR ou da regra.

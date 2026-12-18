@@ -19,6 +19,12 @@
     "b:test:e2e": "bun run --cwd back test:e2e",
     "b:contract": "bun run --cwd back contract",
 
-    "f:dev": "bun run --cwd front dev"
+    "f:dev": "bun run --cwd front dev",
+    "f:build": "bun run --cwd front build",
+    "f:preview": "bun run --cwd front preview",
+    "f:format": "bun run --cwd front format",
+    "f:lint": "bun run --cwd front lint",
+    "f:test": "bun run --cwd front test",
+    "f:types": "bun run --cwd front types"
   }
 }

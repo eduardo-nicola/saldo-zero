@@ -1,0 +1,4 @@
+# Gerado por script: regerar é o que muda o arquivo, formatar à mão só quebra o diff.
+src/routeTree.gen.ts
+src/api/contract.ts
+dist/

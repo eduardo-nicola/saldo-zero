@@ -35,12 +35,15 @@ vazio, como no teste de wiring `back/src/config/config.int-spec.ts`) e build. El
 O tipo do payload vem do contrato, nunca da mão de quem escreve a tela:
 
 ```bash
-bunx openapi-typescript@7 ../../contracts/openapi.json -o src/api/contract.ts
+bun run f:types          # raiz · front/: bun run types
 ```
 
-O comando vira script `f:types` na issue #35, junto com a stack do front (#5): `front/` hoje não tem
-dependência nem script próprio, e nada aqui instala por fora dessa decisão. O arquivo gerado é
-commitado — é código do front, gerado a partir de dado compartilhado, não import de `back/`.
+Que é `openapi-typescript` 7.13.0 contra `contracts/openapi.json`, gravando
+`front/src/api/contract.ts`. O script nasceu com a stack do front (issue #5,
+[`docs/adr/004-stack-do-front.md`](../adr/004-stack-do-front.md)); a camada que chama a API com ele
+ainda não existe e é a #35. O arquivo gerado é commitado — é código do front, gerado a partir de dado
+compartilhado, não import de `back/` — e está fora do lint e do formato, porque regerar tem de dar o
+mesmo bytes.
 
 Regra dura, que já está em `front/AGENTS.md`: declarar `interface Transaction { ... }` à mão é a
 infração. Se o tipo gerado não tem o campo, falta schema no `back/`, não falta tipo no `front/`.
